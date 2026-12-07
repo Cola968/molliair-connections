@@ -9,12 +9,6 @@ const ISO=/^\d{4}-\d{2}-\d{2}$/;
 function parseDay(s){if(typeof s!=='string'||!ISO.test(s))return null;const d=new Date(s+'T12:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==s)return null;return d;}
 const dateDay=s=>{const d=parseDay(s);return d?DAYS[d.getUTCDay()]:null};
 function networkFlights(data,year,season='summer'){return logic.flightsFor(data,{year,season});}
-/* Stable per-date timetable variation, not random realtime weather/delay data. */
-function plannedDurationDelta(f,s){
- let hash=0;for(const char of `${f.routeId}:${f.id}`)hash=(hash*31+char.charCodeAt(0))%997;
- const ordinal=Math.floor(Date.parse(s+'T00:00:00Z')/86400000);
- return (ordinal*5+hash*7)%9-4;
-}
 function seasonForDate(s){
  if(s>='2027-03-28'&&s<='2027-10-30')return 'summer';
  if(s>='2027-10-31'&&s<='2028-03-25')return 'winter';
@@ -30,7 +24,7 @@ function dateFlights(data,s,{includeOtherAirlines=false}={}){
    flights=flights.filter(f=>!f.serviceOffset).concat(select(dateShift(s,-1)).filter(f=>f.serviceOffset===1));
  }
  return flights.map(f=>{
-  const duration=f.duration+plannedDurationDelta(f,s),arriveMinute=f.departMinute+duration;
+  const duration=f.duration,arriveMinute=f.departMinute+duration;
   return {...f,duration,arriveMinute,arrive:logic.fmtTime(arriveMinute),departDate:s,arriveDate:dateShift(s,Math.floor(arriveMinute/1440))};
  });
 }
