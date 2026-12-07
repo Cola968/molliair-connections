@@ -1,3 +1,7 @@
+## Version 4.9 – Kompakter Streckenflugplan
+
+Monatskalender mit datumsbezogenen Verkehrstagen, gruppierte Flugplanzeilen statt Buchungskarten, ausklappbare Details sowie Reiseart, Reisende und Kabine in der Buchungsübergabe. Originalkarte und Flugplandaten unverändert.
+
 ## Version 4.8 – Molliland auf der Originalkarte
 
 Die Flight Connections Karte ist ausschließlich aus den beiden Papierkartenvorlagen vom 23.11.2026 digitalisiert. Die Küsten der sieben eingezeichneten Länder und die Positionen der fünf markierten Orte wurden nachgezeichnet. USA, Venezuela, Madagaskar und Brasilien haben lediglich Zielgebietsmarker, da keine einzelnen Flughäfen eingezeichnet sind; alle anderen Ziele bleiben ohne erfundene Position über die Liste erreichbar. Flugplan, Inventar, Preise und Buchungsübergabe bleiben unverändert. Kartenzentrierte Vollbreitenansicht mit kompakten Filtern, Zoom und Regionalfokus. Die Papierfotos selbst werden nicht veröffentlicht.
