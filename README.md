@@ -1,3 +1,7 @@
+## Version 5.0 – Einheitlicher Flugplan
+
+Datumsabhängige künstliche Flugzeitabweichungen entfernt. Kalender und Flugplan zeigen mit identischen Filtern dieselben Verbindungen wie die Buchung. Tatsächliche Verkehrstage und Flugfrequenzen bleiben erhalten. Kompaktere, ruhigere Streckenansicht.
+
 ## Version 4.9 – Kompakter Streckenflugplan
 
 Monatskalender mit datumsbezogenen Verkehrstagen, gruppierte Flugplanzeilen statt Buchungskarten, ausklappbare Details sowie Reiseart, Reisende und Kabine in der Buchungsübergabe. Originalkarte und Flugplandaten unverändert.
