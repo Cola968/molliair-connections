@@ -216,7 +216,7 @@ function renderNetworkPlanning(){const y=STATE.networkYear,airport=STATE.network
 function connectionState(){return STATE.connections||(STATE.connections=window.MolliairConnections.makeState());}
 function renderNetwork(){return window.MolliairConnections?window.MolliairConnections.render(D,C,F,connectionState(),STATE.asOf,bookings(),window.MolliairGeography||[]):renderNetworkPlanning();}
 const RENDERERS={calendar:renderCalendar,'airport-guide':renderAirportGuide,'my-trips':renderMyTrips,home:renderHome,booking:renderBooking,results:renderResults,fares:renderFares,passengers:renderPassengers,extras:renderExtras,review:renderReview,success:renderSuccess,destinations:renderDestinations,offers:renderOffers,manage:renderManage,checkin:renderCheckin,status:renderStatus,baggage:renderBaggage,experience:renderExperience,city:renderCity,fleet:renderFleet,club:renderClub,about:renderAbout,news:renderNews,help:renderHelp,legal:renderLegal,network:renderNetwork,'network-planning':renderNetworkPlanning,timetable:()=>window.MolliairTimetable.render(D,C)};
-function render(){let {page,param}=ROUTE(); if(!RENDERERS[page]&&page!=='destination')page='home';try{$('app').innerHTML=page==='destination'?renderDestination(param):RENDERERS[page]();if(page==='network'&&window.MolliairConnections)window.MolliairConnections.attach(connectionState(),document);document.title=(NAV[page]||codeName(param)||'Molliair')+' | Molliair';document.body.classList.toggle('page-is-home',page==='home');document.body.classList.toggle('page-is-network',page==='network'&&!!window.MolliairConnections);$('mobileDrawer').hidden=true;$('mobileMenuToggle').setAttribute('aria-expanded','false')}catch(err){console.error('Render issue',err);$('app').innerHTML=`<div class="container" style="padding:80px 0"><h2>Diese Seite konnte nicht angezeigt werden.</h2><p class="muted" style="margin:18px 0">Bitte lade die Website neu oder gehe zurück zur Startseite.</p>${button('Startseite','#/home','lime')}</div>`}}
+function render(){let {page,param}=ROUTE();const netScroll=page==='network'?document.querySelector('.fc-sidebar-scroll')?.scrollTop:undefined; if(!RENDERERS[page]&&page!=='destination')page='home';try{$('app').innerHTML=page==='destination'?renderDestination(param):RENDERERS[page]();if(page==='network'&&window.MolliairConnections){window.MolliairConnections.attach(connectionState(),document);const sc=document.querySelector('.fc-sidebar-scroll');if(sc&&netScroll!==undefined)sc.scrollTop=netScroll;}document.title=(NAV[page]||codeName(param)||'Molliair')+' | Molliair';document.body.classList.toggle('page-is-home',page==='home');document.body.classList.toggle('page-is-network',page==='network'&&!!window.MolliairConnections);$('mobileDrawer').hidden=true;$('mobileMenuToggle').setAttribute('aria-expanded','false')}catch(err){console.error('Render issue',err);$('app').innerHTML=`<div class="container" style="padding:80px 0"><h2>Diese Seite konnte nicht angezeigt werden.</h2><p class="muted" style="margin:18px 0">Bitte lade die Website neu oder gehe zurück zur Startseite.</p>${button('Startseite','#/home','lime')}</div>`}}
 function readSearchForm(el){if(!el)return false;const f=STATE.form;f.from=el.querySelector('[name=from]').value;f.to=el.querySelector('[name=to]').value;f.dateOut=el.querySelector('[name=dateOut]').value;f.dateIn=el.querySelector('[name=dateIn]').value||C.dateShift(f.dateOut,7);f.trip=el.querySelector('[name=trip]:checked')?.value||'round';if(f.from===f.to){showToast('Bitte wähle unterschiedliche Start- und Zielflughäfen.');return false}if(!C.parseDay(f.dateOut)||f.dateOut<'2026-11-23'||f.dateOut<STATE.asOf||f.dateOut>'2028-03-25'){showToast('Bitte wähle einen verfügbaren Reisetag.');return false}if(f.trip==='round'&&(!C.parseDay(f.dateIn)||f.dateIn<f.dateOut||f.dateIn>'2028-03-25')){showToast('Der Rückflug darf nicht vor dem Hinflug liegen.');return false}return true}
 function resetBooking(){STATE.booking={out:null,back:null,fare:'CLASSIC',people:[],email:'',phone:'',extras:{bags:0,seats:0,meals:0,priority:false},selectedSeats:[],agree:false};STATE.resultPhase='out';STATE.sort='time';STATE.resultCabin='economy';STATE.resultWindow='all';STATE.showSold=false;STATE.showLongStops=false;STATE.connectionFilter='all'}
 function bookingSearch(){if(!readSearchForm($('flightSearchForm')))return;resetBooking();STATE.widget='book';go('results')}
@@ -248,11 +248,15 @@ function changeInput(e){if(e.target.id==='bookingAsOf'){const date=e.target.valu
   const s=connectionState();
   if(el.id==='fc-from'){s.from=el.value;s.region='';if(s.to===s.from)s.to='';}
   if(el.id==='fc-to'){s.to=el.value;s.region='';}
-  if(el.id==='fc-date'&&C.parseDay(el.value)&&el.value>=window.MolliairConnections.dateMin(STATE.asOf)&&el.value<=window.MolliairConnections.MAX)s.date=el.value;
+  if(el.id==='fc-date'&&C.parseDay(el.value)&&el.value>=window.MolliairConnections.dateMin(STATE.asOf)&&el.value<=window.MolliairConnections.MAX){s.date=el.value;s.calendarMonth=s.date.slice(0,7);}
   if(el.id==='fc-scope')s.scope=el.value;
   if(el.id==='fc-stops')s.stops=Number(el.value);
   if(el.id==='fc-all')s.all=el.checked;
-  s.selected='';render();return;
+  if(el.id==='fc-trip')s.trip=el.value==='round'?'round':'one';
+  if(el.id==='fc-party')s.party=Math.max(1,Math.min(9,Number(el.value)||1));
+  if(el.id==='fc-cabin')s.cabin=el.value==='business'?'business':'economy';
+  if(el.id==='fc-return'&&C.parseDay(el.value)&&el.value>=s.date&&el.value<=window.MolliairConnections.MAX)s.returnDate=el.value;
+  s.selected='';s.expanded='';render();return;
  }
  if(el.id==='networkSeason'){STATE.networkSeason=el.value;render();return}
  if(el.id==='networkYear'){STATE.networkYear=Number(el.value);render();return}
@@ -300,12 +304,15 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
   if(act==='fc-clear'){s.to='';s.selected='';s.region='';}
   if(act==='fc-region'){s.region=btn.dataset.region;s.to='';s.selected='';}
   if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';s.region='';}
-  if(act==='fc-date'){s.date=btn.dataset.date;s.selected='';}
-  if(act==='fc-flight')s.selected=btn.dataset.id;
+  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act))s.expanded='';
+  if(act==='fc-date'&&C.parseDay(btn.dataset.date)&&btn.dataset.date>=m.dateMin(STATE.asOf)&&btn.dataset.date<=m.MAX){s.date=btn.dataset.date;s.calendarMonth=s.date.slice(0,7);s.selected='';s.expanded='';}
+  if(act==='fc-month'&&/^\d{4}-\d{2}$/.test(btn.dataset.month)&&btn.dataset.month>=m.dateMin(STATE.asOf).slice(0,7)&&btn.dataset.month<=m.MAX.slice(0,7))s.calendarMonth=btn.dataset.month;
+  if(act==='fc-timetable')s.timetable=s.timetable===false;
+  if(act==='fc-flight'){const cur=m.snapshot(D,C,F,s,STATE.asOf,bookings()).selected;const same=cur?.id===btn.dataset.id;const opened=s.expanded===btn.dataset.id||(s.expanded===''&&same&&cur.stops>0);s.selected=btn.dataset.id;s.expanded=opened?null:btn.dataset.id;}
   if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
   if(act==='fc-local'){s.view=[445,25,755,503.333333];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
   if(act==='fc-reset'){s.view=m.makeState().view;$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
-  if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:C.dateShift(s.date,7),trip:'one',adults:1,children:0,infants:0});resetBooking();STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;go('results');return;}
+  if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:s.trip==='round'?s.returnDate:[C.dateShift(s.date,7),m.MAX].sort()[0],trip:s.trip||'one',adults:s.party||1,children:0,infants:0});resetBooking();STATE.resultCabin=s.cabin||'economy';STATE.booking.fare=STATE.resultCabin==='business'?'BUSINESS':'CLASSIC';STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;go('results');return;}
   render();return;
  }
  if(act==='network-pin'){STATE.networkAirport=btn.dataset.airport;render();return}
