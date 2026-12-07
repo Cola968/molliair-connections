@@ -1,3 +1,7 @@
+## Version 4.8 – Molliland auf der Originalkarte
+
+Die Flight Connections Karte ist ausschließlich aus den beiden Papierkartenvorlagen vom 23.11.2026 digitalisiert. Die Küsten der sieben eingezeichneten Länder und die Positionen der fünf markierten Orte wurden nachgezeichnet. USA, Venezuela, Madagaskar und Brasilien haben lediglich Zielgebietsmarker, da keine einzelnen Flughäfen eingezeichnet sind; alle anderen Ziele bleiben ohne erfundene Position über die Liste erreichbar. Flugplan, Inventar, Preise und Buchungsübergabe bleiben unverändert. Kartenzentrierte Vollbreitenansicht mit kompakten Filtern, Zoom und Regionalfokus. Die Papierfotos selbst werden nicht veröffentlicht.
+
 ## Version 4.7 – Flight Connections
 
 Interaktive Atlantikkarte mit Natural-Earth-Ländergrenzen (QGIS, 1:10m v4.1.0, vereinfacht), geografischen Punkten der realen Flughäfen und ausdrücklich schematischer Modellregion für Molliland. Datums-, Richtungs-, Airline- und Umstiegsfilter verwenden dieselbe chronologische Buchungssuche, Auswahl-, Inventar- und Preislogik. Flugabschnitte und Umsteigezeiten werden unverändert übernommen; die Buchungsübergabe übernimmt alle Filter. Der bisherige Saison-/Ausbauplan bleibt separat erhalten. Geografische Linien sind Visualisierungen und keine realen Flugwege; gemeinsame Modellzeit.

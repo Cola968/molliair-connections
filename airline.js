@@ -216,7 +216,7 @@ function renderNetworkPlanning(){const y=STATE.networkYear,airport=STATE.network
 function connectionState(){return STATE.connections||(STATE.connections=window.MolliairConnections.makeState());}
 function renderNetwork(){return window.MolliairConnections?window.MolliairConnections.render(D,C,F,connectionState(),STATE.asOf,bookings(),window.MolliairGeography||[]):renderNetworkPlanning();}
 const RENDERERS={calendar:renderCalendar,'airport-guide':renderAirportGuide,'my-trips':renderMyTrips,home:renderHome,booking:renderBooking,results:renderResults,fares:renderFares,passengers:renderPassengers,extras:renderExtras,review:renderReview,success:renderSuccess,destinations:renderDestinations,offers:renderOffers,manage:renderManage,checkin:renderCheckin,status:renderStatus,baggage:renderBaggage,experience:renderExperience,city:renderCity,fleet:renderFleet,club:renderClub,about:renderAbout,news:renderNews,help:renderHelp,legal:renderLegal,network:renderNetwork,'network-planning':renderNetworkPlanning,timetable:()=>window.MolliairTimetable.render(D,C)};
-function render(){let {page,param}=ROUTE(); if(!RENDERERS[page]&&page!=='destination')page='home';try{$('app').innerHTML=page==='destination'?renderDestination(param):RENDERERS[page]();if(page==='network'&&window.MolliairConnections)window.MolliairConnections.attach(connectionState(),document);document.title=(NAV[page]||codeName(param)||'Molliair')+' | Molliair';document.body.classList.toggle('page-is-home',page==='home');$('mobileDrawer').hidden=true;$('mobileMenuToggle').setAttribute('aria-expanded','false')}catch(err){console.error('Render issue',err);$('app').innerHTML=`<div class="container" style="padding:80px 0"><h2>Diese Seite konnte nicht angezeigt werden.</h2><p class="muted" style="margin:18px 0">Bitte lade die Website neu oder gehe zurück zur Startseite.</p>${button('Startseite','#/home','lime')}</div>`}}
+function render(){let {page,param}=ROUTE(); if(!RENDERERS[page]&&page!=='destination')page='home';try{$('app').innerHTML=page==='destination'?renderDestination(param):RENDERERS[page]();if(page==='network'&&window.MolliairConnections)window.MolliairConnections.attach(connectionState(),document);document.title=(NAV[page]||codeName(param)||'Molliair')+' | Molliair';document.body.classList.toggle('page-is-home',page==='home');document.body.classList.toggle('page-is-network',page==='network'&&!!window.MolliairConnections);$('mobileDrawer').hidden=true;$('mobileMenuToggle').setAttribute('aria-expanded','false')}catch(err){console.error('Render issue',err);$('app').innerHTML=`<div class="container" style="padding:80px 0"><h2>Diese Seite konnte nicht angezeigt werden.</h2><p class="muted" style="margin:18px 0">Bitte lade die Website neu oder gehe zurück zur Startseite.</p>${button('Startseite','#/home','lime')}</div>`}}
 function readSearchForm(el){if(!el)return false;const f=STATE.form;f.from=el.querySelector('[name=from]').value;f.to=el.querySelector('[name=to]').value;f.dateOut=el.querySelector('[name=dateOut]').value;f.dateIn=el.querySelector('[name=dateIn]').value||C.dateShift(f.dateOut,7);f.trip=el.querySelector('[name=trip]:checked')?.value||'round';if(f.from===f.to){showToast('Bitte wähle unterschiedliche Start- und Zielflughäfen.');return false}if(!C.parseDay(f.dateOut)||f.dateOut<'2026-11-23'||f.dateOut<STATE.asOf||f.dateOut>'2028-03-25'){showToast('Bitte wähle einen verfügbaren Reisetag.');return false}if(f.trip==='round'&&(!C.parseDay(f.dateIn)||f.dateIn<f.dateOut||f.dateIn>'2028-03-25')){showToast('Der Rückflug darf nicht vor dem Hinflug liegen.');return false}return true}
 function resetBooking(){STATE.booking={out:null,back:null,fare:'CLASSIC',people:[],email:'',phone:'',extras:{bags:0,seats:0,meals:0,priority:false},selectedSeats:[],agree:false};STATE.resultPhase='out';STATE.sort='time';STATE.resultCabin='economy';STATE.resultWindow='all';STATE.showSold=false;STATE.showLongStops=false;STATE.connectionFilter='all'}
 function bookingSearch(){if(!readSearchForm($('flightSearchForm')))return;resetBooking();STATE.widget='book';go('results')}
@@ -246,8 +246,8 @@ function changeInput(e){if(e.target.id==='bookingAsOf'){const date=e.target.valu
  if(el.id==='guideAirport'){STATE.guideAirport=el.value;render();return}
  if(el.id.startsWith('fc-')&&window.MolliairConnections){
   const s=connectionState();
-  if(el.id==='fc-from'){s.from=el.value;if(s.to===s.from)s.to='';}
-  if(el.id==='fc-to')s.to=el.value;
+  if(el.id==='fc-from'){s.from=el.value;s.region='';if(s.to===s.from)s.to='';}
+  if(el.id==='fc-to'){s.to=el.value;s.region='';}
   if(el.id==='fc-date'&&C.parseDay(el.value)&&el.value>=window.MolliairConnections.dateMin(STATE.asOf)&&el.value<=window.MolliairConnections.MAX)s.date=el.value;
   if(el.id==='fc-scope')s.scope=el.value;
   if(el.id==='fc-stops')s.stops=Number(el.value);
@@ -296,13 +296,15 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
  if(act==='checkin-confirm'){let b=STATE.checkinBooking;if(!b)return;if(!checkinAvailable(b)){showToast('Das Check-in-Zeitfenster ist nicht geöffnet.');return}b.checkedIn=true;updateStoredReservation(b);render();showToast('Check-in-Vermerk lokal gespeichert.');return}
  if(act.startsWith('fc-')&&window.MolliairConnections){
   const m=window.MolliairConnections,s=connectionState();
-  if(act==='fc-target'){if(btn.dataset.code===s.from){s.to='';}else{s.to=btn.dataset.code;}s.selected='';}
-  if(act==='fc-clear'){s.to='';s.selected='';}
-  if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';}
+  if(act==='fc-target'){if(btn.dataset.code===s.from){s.to='';}else{s.to=btn.dataset.code;}s.selected='';s.region='';}
+  if(act==='fc-clear'){s.to='';s.selected='';s.region='';}
+  if(act==='fc-region'){s.region=btn.dataset.region;s.to='';s.selected='';}
+  if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';s.region='';}
   if(act==='fc-date'){s.date=btn.dataset.date;s.selected='';}
   if(act==='fc-flight')s.selected=btn.dataset.id;
   if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
-  if(act==='fc-reset'){s.view=[0,0,1200,706];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
+  if(act==='fc-local'){s.view=[445,25,755,503.333333];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
+  if(act==='fc-reset'){s.view=m.makeState().view;$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
   if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:C.dateShift(s.date,7),trip:'one',adults:1,children:0,infants:0});resetBooking();STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;go('results');return;}
   render();return;
  }
