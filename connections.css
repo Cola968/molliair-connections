@@ -192,3 +192,46 @@
 .fc-book-dock>small{display:block;margin-top:4px;font-size:9px;color:#6d828a;text-align:center}
 .fc-sidebar button:focus-visible,.fc-sidebar select:focus-visible,.fc-sidebar input:focus-visible{outline:2px solid #1b7979;outline-offset:1px}
 @media(max-width:850px){.fc-workspace{grid-template-columns:1fr}.fc-sidebar{max-height:none}.fc-sidebar-scroll{max-height:540px;flex:auto}.fc-book-dock{box-shadow:none}}
+
+/* V5: restrained schedule utility, no stacked cards. */
+.fc-workspace{grid-template-columns:360px minmax(0,1fr)}
+.fc-heading h1 span{background:none;padding:0;color:#7d858a;font-weight:500;letter-spacing:0}
+.fc-route-head{padding:10px 14px 8px}
+.fc-route-status>span{background:none!important;padding:0;color:#476d57;border-radius:0;font-size:11px}
+.fc-route-status.empty>span{color:#6e777b}
+.fc-route-title{margin-top:5px}
+.fc-route-title h2{font-size:17px;letter-spacing:-.01em}
+.fc-route-status button,.fc-route-title button,.fc-calendar-nav button{border:0;border-radius:2px;background:#f1f4f4;width:26px;height:26px}
+.fc-route-codes b{background:none;padding:0;font-weight:600;letter-spacing:.02em}
+.fc-route-codes{margin-top:2px}
+.fc-calendar-panel,.fc-timetable-panel{padding:9px 14px}
+.fc-calendar-panel .fc-section-title{display:none}
+.fc-calendar-nav{margin:0 0 3px}
+.fc-calendar-nav b{font-size:13px}
+.fc-calendar-grid{gap:2px}
+.fc-calendar-day{height:25px;display:flex;align-items:center;justify-content:space-between;padding:0 5px;border-radius:2px;gap:2px}
+.fc-calendar-day b{font-size:11px;font-weight:600}
+.fc-calendar-day small{font-size:9px;font-weight:500;opacity:.85}
+.fc-calendar-day.available{background:#e9f3e9;color:#305a41}
+.fc-calendar-day.planned{background:#f4eee3;color:#74654a}
+.fc-calendar-day.active{background:#214756;color:#fff}
+.fc-calendar-day.none{background:#f6f6f6;color:#7c8387}
+.fc-calendar-legend{font-size:9px;margin-top:5px}
+.fc-operator{border:0;border-radius:0;margin-top:8px}
+.fc-operator-head{padding:5px 0;background:none;border-bottom:1px solid #dce2e4}
+.fc-operator-head>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;width:100%}
+.fc-operator-head strong{font-size:12px;font-weight:700}
+.fc-operator-head small{font-size:10px;margin:0}
+.fc-schedule-row{min-height:33px;padding:5px 0;grid-template-columns:1.15fr 1fr 8px;border-left:0}
+.fc-schedule-row.selected{background:#f1f6f6}
+.fc-schedule-clock b{font-size:12px;letter-spacing:0}
+.fc-schedule-meta strong{font-size:11px;font-weight:600}
+.fc-schedule-clock small,.fc-schedule-meta small{font-size:10px}
+.fc-schedule-detail{padding:6px 8px;border-left:2px solid #a8bebb}
+.fc-book-dock{padding:8px 14px;box-shadow:none}
+.fc-book-options{margin-bottom:6px}
+.fc-price-cta{border-radius:3px;padding:9px 10px}
+.fc-map-tools button,.fc-map-legend,.fc-offmap{border-radius:3px;box-shadow:none}
+.fc-map-legend{padding:6px 8px;gap:8px}
+.fc-footnote{font-size:10px;padding:6px 12px}
+@media(max-width:850px){.fc-workspace{grid-template-columns:1fr}.fc-sidebar-scroll{max-height:520px}}
