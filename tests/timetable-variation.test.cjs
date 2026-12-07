@@ -4,19 +4,19 @@ const data=require('../data.js');
 const core=require('../airline-core.js');
 const logic=require('../logic.js');
 
-test('flight durations fluctuate by a few minutes between service dates, not on every render',()=>{
+test('published flight durations stay fixed across service dates and renders',()=>{
  const weeks=['2027-05-07','2027-05-14','2027-05-21','2027-05-28','2027-06-04','2027-06-11'];
  const observed=[];
  for(const day of weeks){
   const a=core.dateFlights(data,day).find(f=>f.routeId==='mol-mhh'&&f.from==='MOL');
   const b=core.dateFlights(data,day).find(f=>f.id===a.id);
   assert.equal(a.duration,b.duration,'duration must be stable for same flight and date');
-  assert.ok(Math.abs(a.duration-42)<=4,`only minor time variation: ${a.duration}`);
+  assert.equal(a.duration,data.routes.find(r=>r.id===a.routeId).duration,'dated service must use canonical planned duration');
   assert.equal(a.arriveMinute-a.departMinute,a.duration);
   assert.equal(a.arrive,logic.fmtTime(a.arriveMinute));
   observed.push(a.duration);
  }
- assert.ok(new Set(observed).size>=2,'weekly date variation must be observable');
+ assert.equal(new Set(observed).size,1,'weekly timing must not fluctuate without a schedule change');
 });
 
 test('search itineraries show the same dated arrival times as flight-status board',()=>{
@@ -36,6 +36,6 @@ test('return flights compute time by their own date and arrival stays after depa
  assert.ok(tripOut&&tripBack);
  for(const leg of [...tripOut.legs,...tripBack.legs]){
   assert.equal(leg.arriveMinute-leg.departMinute,leg.duration);
-  assert.ok(leg.duration>=38&&leg.duration<=46);
+  assert.equal(leg.duration,data.routes.find(r=>r.id===leg.routeId).duration);
  }
 });
