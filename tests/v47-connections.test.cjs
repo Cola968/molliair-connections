@@ -1,8 +1,15 @@
 const test=require('node:test'),assert=require('node:assert/strict'),D=require('../data'),C=require('../airline-core'),F=require('../selection'),M=require('../connections'),G=require('../connections-geography');
 const asOf='2026-11-23';
-test('all model airports have exactly one point; known airports project their geographic coordinates',()=>{
- for(const a of D.airports){assert.ok(M.pos(a.code)?.every(Number.isFinite),a.code);assert.notEqual(!!M.REAL[a.code],!!M.MODEL[a.code]);}
- assert.deepEqual(M.pos('JFK'),M.PROJECT(40.63945,-73.77932));assert.ok(G.length>100);
+test('paper map has exactly the traced countries and marked places; unknown positions are not invented',()=>{
+ assert.deepEqual(G.geography.map(g=>g.name).sort(),['Brasilien','Madagaskar','Mialand','Molliland','Stachelland','USA','Venezuela']);
+ assert.deepEqual(Object.keys(M.MODEL).sort(),['MBG','MHH','MOL','MST','STC']);
+ assert.deepEqual(M.pos('MOL'),G.transform(888,316));
+ assert.deepEqual(M.pos('MIA'),M.pos('JFK'));
+ assert.deepEqual(M.pos('MIA'),G.regions.USA);
+ assert.equal(M.pos('MHF'),null);assert.equal(M.pos('YYZ'),null);assert.equal(M.path('YYZ','MOL'),'');
+ assert.ok(M.pos('MBG')[0]<M.pos('MOL')[0]);assert.ok(M.pos('STC')[0]>M.pos('MOL')[0]);assert.ok(M.pos('MST')[1]>M.pos('STC')[1]);
+ const s=M.makeState(),snap=M.snapshot(D,C,F,s,asOf),html=M.map(D,s,snap);
+ assert.match(html,/Originalkarte vom 23.11.2026/);assert.doesNotMatch(html,/Natural Earth|EUROPA|ATLANTIK|MODELLREGION/);assert.match(html,/data-region="USA"/);
 });
 test('direct destinations exactly match dated flight board across all seasons and every airport',()=>{
  for(const date of ['2026-11-27','2027-03-27','2027-03-28','2027-05-31','2027-06-01','2027-07-05','2027-09-30','2027-10-01','2027-10-30','2027-10-31','2028-01-10','2028-03-25']){
@@ -31,7 +38,7 @@ test('connecting map cards and booking result selection match precisely',()=>{
  const s={...M.makeState(),from:'MIA',to:'MBG',date:'2026-11-27',stops:2};
  const v=M.snapshot(D,C,F,s,asOf),expected=F.select(C.search(D,s.from,s.to,s.date,{asOf,airlineScope:s.scope,maxStops:s.stops,limit:Infinity}),{party:1,mode:'time'});
  assert.deepEqual(v.view.list,expected.list);
- const html=M.render(D,C,F,s,asOf,[],G);assert.ok(html.includes('03:45'));assert.ok(html.includes('10:49'));assert.ok(html.includes('Umstieg in Mollicity'));assert.ok(html.includes('MODELLREGION'));
+ const html=M.render(D,C,F,s,asOf,[],G);assert.ok(html.includes('03:45'));assert.ok(html.includes('10:49'));assert.ok(html.includes('Umstieg in Mollicity'));assert.ok(html.includes('Originalkarte vom 23.11.2026'));
 });
 test('inactive and out-of-range services cannot create phantom paths',()=>{
  for(const date of ['2027-05-01','2027-10-04','2028-01-10']){const s={...M.makeState(),date,to:'ATL'};const snap=M.snapshot(D,C,F,s,asOf);assert.equal(snap.raw.length,0);assert.equal(snap.selected,null)}
@@ -46,6 +53,8 @@ test('network UI preserves exact date, direction, stops, airline scope, and disp
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../airline.js'),'utf8'),ctx);
  const app=win.MolliairApp;
  assert.match(e('app').innerHTML,/Flight Connections/);
+ handlers.click({target:{closest:()=>({dataset:{action:'fc-region',region:'USA'}})}});assert.equal(app.STATE.connections.region,'USA');assert.match(e('app').innerHTML,/Zielgebiet: USA/);
+ handlers.click({target:{closest:()=>({dataset:{action:'fc-clear'}})}});assert.equal(app.STATE.connections.region,'');
  for(const [id,value] of [['fc-from','MIA'],['fc-to','MBG'],['fc-date','2026-11-27'],['fc-stops','2'],['fc-scope','arg']])handlers.change({target:{id,value}});
  assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:49/);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-book'}})}});
