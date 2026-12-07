@@ -256,7 +256,7 @@ function changeInput(e){if(e.target.id==='bookingAsOf'){const date=e.target.valu
   if(el.id==='fc-party')s.party=Math.max(1,Math.min(9,Number(el.value)||1));
   if(el.id==='fc-cabin')s.cabin=el.value==='business'?'business':'economy';
   if(el.id==='fc-return'&&C.parseDay(el.value)&&el.value>=s.date&&el.value<=window.MolliairConnections.MAX)s.returnDate=el.value;
-  s.selected='';s.expanded='';render();return;
+  s.selected='';s.expanded='';if(['fc-from','fc-to'].includes(el.id)){const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}render();return;
  }
  if(el.id==='networkSeason'){STATE.networkSeason=el.value;render();return}
  if(el.id==='networkYear'){STATE.networkYear=Number(el.value);render();return}
@@ -304,7 +304,7 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
   if(act==='fc-clear'){s.to='';s.selected='';s.region='';}
   if(act==='fc-region'){s.region=btn.dataset.region;s.to='';s.selected='';}
   if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';s.region='';}
-  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act))s.expanded='';
+  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act)){s.expanded='';const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}
   if(act==='fc-date'&&C.parseDay(btn.dataset.date)&&btn.dataset.date>=m.dateMin(STATE.asOf)&&btn.dataset.date<=m.MAX){s.date=btn.dataset.date;s.calendarMonth=s.date.slice(0,7);s.selected='';s.expanded='';}
   if(act==='fc-month'&&/^\d{4}-\d{2}$/.test(btn.dataset.month)&&btn.dataset.month>=m.dateMin(STATE.asOf).slice(0,7)&&btn.dataset.month<=m.MAX.slice(0,7))s.calendarMonth=btn.dataset.month;
   if(act==='fc-timetable')s.timetable=s.timetable===false;
