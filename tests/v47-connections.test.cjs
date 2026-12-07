@@ -1,0 +1,55 @@
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../data'),C=require('../airline-core'),F=require('../selection'),M=require('../connections'),G=require('../connections-geography');
+const asOf='2026-11-23';
+test('all model airports have exactly one point; known airports project their geographic coordinates',()=>{
+ for(const a of D.airports){assert.ok(M.pos(a.code)?.every(Number.isFinite),a.code);assert.notEqual(!!M.REAL[a.code],!!M.MODEL[a.code]);}
+ assert.deepEqual(M.pos('JFK'),M.PROJECT(40.63945,-73.77932));assert.ok(G.length>100);
+});
+test('direct destinations exactly match dated flight board across all seasons and every airport',()=>{
+ for(const date of ['2026-11-27','2027-03-27','2027-03-28','2027-05-31','2027-06-01','2027-07-05','2027-09-30','2027-10-01','2027-10-30','2027-10-31','2028-01-10','2028-03-25']){
+  const board=C.dateFlights(D,date,{includeOtherAirlines:true});
+  for(const {code:from} of D.airports)for(const scope of ['all','arg','partner']){
+   const s={...M.makeState(),from,date,scope},snap=M.snapshot(D,C,F,s,asOf);
+   const expected=board.filter(l=>l.from===from&&(scope==='all'||(scope==='arg')===['ML','MC'].includes(l.carrier)));
+   assert.equal([...snap.targets.values()].reduce((n,v)=>n+v.direct.length,0),expected.length,date+' '+from+' '+scope);
+   for(const [to,v] of snap.targets){for(const i of v.direct){const f=expected.find(f=>f.id===i.legs[0].id.split('@')[0]);assert.ok(f);assert.equal(i.to,to);assert.equal(i.depart,f.depart);assert.equal(i.arrive,f.arrive);assert.equal(i.arriveDate,f.arriveDate);}}
+  }
+ }
+});
+test('connecting map cards and booking result selection match precisely',()=>{
+ for(const date of ['2026-11-27','2027-03-28','2027-07-05','2027-10-31','2028-01-10','2028-03-25'])for(const from of ['MIA','MBG','MOL','STC'])for(const scope of ['all','arg','partner']){
+  const s={...M.makeState(),from,date,scope,stops:2};
+  const snap=M.snapshot(D,C,F,s,asOf);
+  for(const [to,v] of snap.targets){
+   const q=C.search(D,from,to,date,{asOf,airlineScope:scope,maxStops:2,limit:Infinity,sort:'time'});
+   assert.deepEqual(v.all,q);
+   for(const i of v.all){assert.equal(i.minutes,i.legs.at(-1).arriveMinute-i.legs[0].departMinute);for(const [k,l] of i.legs.entries()){
+    const f=C.dateFlights(D,l.departDate,{includeOtherAirlines:true}).find(x=>x.id===l.id.split('@')[0]);assert.ok(f);assert.equal(l.depart,f.depart);assert.equal(l.arrive,f.arrive);assert.equal(l.arriveDate,f.arriveDate);
+    if(k)assert.equal(i.connectionMinutes[k-1],l.departMinute-i.legs[k-1].arriveMinute);
+   }}
+  }
+ }
+ const s={...M.makeState(),from:'MIA',to:'MBG',date:'2026-11-27',stops:2};
+ const v=M.snapshot(D,C,F,s,asOf),expected=F.select(C.search(D,s.from,s.to,s.date,{asOf,airlineScope:s.scope,maxStops:s.stops,limit:Infinity}),{party:1,mode:'time'});
+ assert.deepEqual(v.view.list,expected.list);
+ const html=M.render(D,C,F,s,asOf,[],G);assert.ok(html.includes('03:45'));assert.ok(html.includes('10:49'));assert.ok(html.includes('Umstieg in Mollicity'));assert.ok(html.includes('MODELLREGION'));
+});
+test('inactive and out-of-range services cannot create phantom paths',()=>{
+ for(const date of ['2027-05-01','2027-10-04','2028-01-10']){const s={...M.makeState(),date,to:'ATL'};const snap=M.snapshot(D,C,F,s,asOf);assert.equal(snap.raw.length,0);assert.equal(snap.selected,null)}
+ assert.equal(M.query(D,C,{...M.makeState(),to:'MIA',date:'2028-03-26'},asOf).length,0);
+});
+test('network UI preserves exact date, direction, stops, airline scope, and displayed itinerary on booking handoff',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),els={},handlers={},loc={hash:'#/network'},errors=[];
+ const e=id=>els[id]??={id,innerHTML:'',textContent:'',value:'',hidden:false,open:false,addEventListener(){},classList:{add(){},remove(){},toggle(){}},setAttribute(){},showModal(){this.open=true},close(){this.open=false}};
+ const doc={getElementById:e,body:e('body'),addEventListener:(k,f)=>handlers[k]=f,querySelector:()=>null};
+ const win={FLIGHT_DATA:D,AirlineCore:C,MolliairInventory:require('../inventory'),RouteLogic:require('../logic'),MolliairNews:require('../newsroom'),MolliairTimetable:require('../timetable'),MolliairSelection:F,MolliairPhotos:require('../destination-photos'),MolliairConnections:M,MolliairGeography:G,addEventListener(){},scrollTo(){},print(){}};
+ const ctx={window:win,document:doc,location:loc,console:{...console,error:(...x)=>errors.push(x.map(String).join(' '))},setTimeout:()=>0,clearTimeout(){},localStorage:{getItem:()=>null,setItem(){}}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../airline.js'),'utf8'),ctx);
+ const app=win.MolliairApp;
+ assert.match(e('app').innerHTML,/Flight Connections/);
+ for(const [id,value] of [['fc-from','MIA'],['fc-to','MBG'],['fc-date','2026-11-27'],['fc-stops','2'],['fc-scope','arg']])handlers.change({target:{id,value}});
+ assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:49/);
+ handlers.click({target:{closest:()=>({dataset:{action:'fc-book'}})}});
+ assert.equal(loc.hash,'#/results');assert.equal(app.STATE.form.from,'MIA');assert.equal(app.STATE.form.to,'MBG');assert.equal(app.STATE.form.dateOut,'2026-11-27');assert.equal(app.STATE.form.trip,'one');assert.equal(app.STATE.airlineScope,'arg');assert.equal(app.STATE.connectionFilter,'all');
+ app.render();assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:49/);assert.deepEqual(errors,[]);
+ loc.hash='#/network-planning';app.render();assert.match(e('app').innerHTML,/Unser Streckennetz/);
+});
