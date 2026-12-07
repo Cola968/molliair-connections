@@ -1,3 +1,7 @@
+## Version 4.7 – Flight Connections
+
+Interaktive Atlantikkarte mit Natural-Earth-Ländergrenzen (QGIS, 1:10m v4.1.0, vereinfacht), geografischen Punkten der realen Flughäfen und ausdrücklich schematischer Modellregion für Molliland. Datums-, Richtungs-, Airline- und Umstiegsfilter verwenden dieselbe chronologische Buchungssuche, Auswahl-, Inventar- und Preislogik. Flugabschnitte und Umsteigezeiten werden unverändert übernommen; die Buchungsübergabe übernimmt alle Filter. Der bisherige Saison-/Ausbauplan bleibt separat erhalten. Geografische Linien sind Visualisierungen und keine realen Flugwege; gemeinsame Modellzeit.
+
 ## Version 4.6 – Buchungskorrektur und klassische Flugauswahl
 
 Kompakte V3.2-Flugkarten, Abflugreihenfolge als Standard, exakte Umsteigezeiten und Ankunftsdaten. Kurze Anschlüsse bevorzugt; längere Alternativen ausdrücklich gekennzeichnet. Rückflug erst nach tatsächlicher Ankunft, Buchungszeitraum strikt begrenzt, kalender- und kartengleiche Tarifpreise. W26 Molliburg/Miami-Zeiten aufeinander abgestimmt, keine Frequenzänderung. S27/W27/28 bleiben unverändert. Modellzeitzone, keine echte Ticketierung.
