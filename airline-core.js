@@ -14,6 +14,14 @@ function seasonForDate(s){
  if(s>='2027-10-31'&&s<='2028-03-25')return 'winter';
  return null;
 }
+// Dated round trips supplement the weekly rotations. Both times are in model time.
+const specials={
+ '2027-04-18':['mol-atl',445,855,9800,'Charter'],
+ '2027-07-06':['mol-mst',755,865,9400,'Zusatzflug'],
+ '2027-07-16':['mol-mst',1090,1190,9402,'Zusatzflug'],
+ '2027-08-12':['mol-mst',400,510,9404,'Zusatzflug'],
+ '2027-08-28':['mol-mst',540,650,9406,'Zusatzflug']
+};
 function dateFlights(data,s,{includeOtherAirlines=false}={}){
  const d=parseDay(s);if(!d||d.getUTCFullYear()>2030||d.getUTCFullYear()<2026)return[];
  const opts=includeOtherAirlines?{}:{airlines:['ML','MC']};
@@ -22,6 +30,20 @@ function dateFlights(data,s,{includeOtherAirlines=false}={}){
  let flights=select(s);
  if(data.seasonSchedules&&(seasonForDate(s)||data.legacySchedules&&s>='2026-11-23'&&s<'2027-03-28')){
    flights=flights.filter(f=>!f.serviceOffset).concat(select(dateShift(s,-1)).filter(f=>f.serviceOffset===1));
+ }
+ if(specials[s]){
+  const [routeId,out,back,number,serviceType]=specials[s];
+  const route=data.routes.find(r=>r.id===routeId);
+  if(route){
+   const long=routeId==='mol-atl';
+   for(const [i,departMinute] of [out,back].entries()){
+    const flightNo='ML'+(number+i),dest=long?'ATL':'MST';
+    flights.push({routeId,id:routeId+'-'+flightNo,carrier:'ML',flightNo,serviceType,
+     from:i?dest:'MOL',to:i?'MOL':dest,day:dateDay(s),duration:route.duration,
+     departMinute,depart:logic.fmtTime(departMinute),aircraft:long?'E195-E2':'E190-E2',
+     seats:long?132:106,business:long,seasonal:true,serviceOffset:0,partner:null});
+   }
+  }
  }
  return flights.map(f=>{
   const duration=f.duration,arriveMinute=f.departMinute+duration;
