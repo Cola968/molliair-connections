@@ -138,7 +138,7 @@ function flightCard(it,phase){
  const stops=it.stops===0?'Direkt':it.stops+' Umstieg'+(it.stops>1?'e':'')+' · '+it.viaAirports.join(' / ');
  const wait=it.connectionMinutes.map((m,i)=>shortDuration(m)+' in '+codeName(it.viaAirports[i])).join(' · ');
  const dayOffset=Math.floor(F.arr(it)/1440),long=it.connectionMinutes.some(m=>m>240);
- return `<article class="result-card result-card-v32"><div class="result-top"><div class="result-carriers"><strong>${E(it.operators.join(' · '))}</strong>${others?'<span class="operator-tag">Weitere Airline</span>':''}</div><span class="flight-codes">${E(it.flightNo)}</span></div>
+ return `<article class="result-card result-card-v32"><div class="result-top"><div class="result-carriers"><strong>${E(it.operators.join(' · '))}</strong>${others?'<span class="operator-tag">Weitere Airline</span>':''}</div><span class="flight-codes">${E(it.flightNo)}${it.legs.some(l=>l.serviceType)?" · "+E(it.legs.find(l=>l.serviceType).serviceType):""}</span></div>
  <div class="result-main-v32"><div class="flight-times"><div class="time-point"><strong>${E(it.depart)}</strong><span>${E(it.from)}</span></div><div class="flight-line"><small>${E(shortDuration(it.minutes))}</small><div class="rule"></div><div class="stop">${E(stops)}</div>${wait?`<small class="booking-wait ${long?'booking-long':''}">${E(wait)}</small>`:''}</div><div class="time-point time-point-arrive"><strong>${E(it.arrive)}${dayOffset?` <sup>+${dayOffset}</sup>`:''}</strong><span>${E(it.to)}</span></div></div><div class="result-right-v32"><div class="result-price-text"><small>${selectedCabin()==='business'?'Business':others?'Classic':'Light'} / Person</small><strong>${can?euro(displayPrice(it)):'–'}</strong></div><button type="button" class="btn btn-lime" data-action="choose-flight" data-phase="${phase}" data-id="${E(it.id)}" ${can?'':'disabled'}>${can?'Auswählen':'Ausgebucht'} <span class="trip-arrow">→</span></button></div></div>
  <div class="v41-stock"><span class="${!can?'v41-full':stock.available<=9?'v41-low':'v41-open'}">${!can?'Ausgebucht':stock.available<=9?stock.available+' '+(stock.available===1?'Platz':'Plätze')+' frei':'Verfügbar'}</span><small>${E(C.fmtDate(it.departDate))} → ${E(C.fmtDate(it.arriveDate))}</small></div><div class="result-bottom-v32"><span>${long?'Langer Aufenthalt · ':''}${others?'Fremdairline · keine bestätigte gemeinsame Ticketierung':selectedCabin()==='business'?'BUSINESS · 32 kg Aufgabegepäck':'LIGHT · 8 kg Handgepäck'}</span><button type="button" data-action="show-flight-dialog" data-phase="${phase}" data-id="${E(it.id)}">Flugdetails <span aria-hidden="true">↗</span></button></div></article>`;
 }
@@ -257,7 +257,7 @@ function changeInput(e){if(e.target.id==='bookingAsOf'){const date=e.target.valu
   if(el.id==='fc-party')s.party=Math.max(1,Math.min(9,Number(el.value)||1));
   if(el.id==='fc-cabin')s.cabin=el.value==='business'?'business':'economy';
   if(el.id==='fc-return'&&C.parseDay(el.value)&&el.value>=s.date&&el.value<=window.MolliairConnections.MAX)s.returnDate=el.value;
-  s.selected='';s.expanded='';if(['fc-from','fc-to'].includes(el.id)){s.focusPending=!!s.to;const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}render();return;
+  s.selected='';s.expanded='';if(['fc-from','fc-to'].includes(el.id)){s.openGroup='';s.focusPending=!!s.to;const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}render();return;
  }
  if(el.id==='networkSeason'){STATE.networkSeason=el.value;render();return}
  if(el.id==='networkYear'){STATE.networkYear=Number(el.value);render();return}
@@ -305,9 +305,10 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
   if(act==='fc-clear'){s.to='';s.selected='';s.region='';}
   if(act==='fc-region'){s.region=btn.dataset.region;s.to='';s.selected='';}
   if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';s.region='';}
-  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act)){s.focusPending=!!s.to;s.expanded='';const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}
-  if(act==='fc-date'&&C.parseDay(btn.dataset.date)&&btn.dataset.date>=m.dateMin(STATE.asOf)&&btn.dataset.date<=m.MAX){s.date=btn.dataset.date;s.calendarMonth=s.date.slice(0,7);s.selected='';s.expanded='';}
+  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act)){s.openGroup='';s.focusPending=!!s.to;s.expanded='';const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}
+  if(act==='fc-date'&&C.parseDay(btn.dataset.date)&&btn.dataset.date>=m.dateMin(STATE.asOf)&&btn.dataset.date<=m.MAX){s.previewDay=typeof matchMedia==='function'&&matchMedia('(hover: none)').matches?btn.dataset.date:'';s.date=btn.dataset.date;s.calendarMonth=s.date.slice(0,7);s.selected=btn.dataset.flight||'';s.expanded='';}
   if(act==='fc-month')m.chooseMonth(D,C,F,s,STATE.asOf,bookings(),btn.dataset.month);
+  if(act==='fc-operator')s.openGroup=btn.dataset.group;
   if(act==='fc-timetable')s.timetable=s.timetable===false;
   if(act==='fc-flight'){const cur=m.snapshot(D,C,F,s,STATE.asOf,bookings()).selected;const same=cur?.id===btn.dataset.id;const opened=s.expanded===btn.dataset.id||(s.expanded===''&&same&&cur.stops>0);s.selected=btn.dataset.id;s.expanded=opened?null:btn.dataset.id;}
   if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));m.mapScale(s,$('fc-map'));return;}
