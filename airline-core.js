@@ -19,7 +19,7 @@ const specials={
  '2027-04-18':['mol-atl',445,855,9800,'Charter'],
  '2027-07-06':['mol-mst',755,865,9400,'Zusatzflug'],
  '2027-07-16':['mol-mst',1090,1190,9402,'Zusatzflug'],
- '2027-08-12':['mol-mst',755,865,9404,'Zusatzflug'],
+ '2027-08-12':['mol-mst',400,510,9404,'Zusatzflug'],
  '2027-08-28':['mol-mst',540,650,9406,'Zusatzflug']
 };
 function dateFlights(data,s,{includeOtherAirlines=false}={}){
