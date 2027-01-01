@@ -1,3 +1,7 @@
+## Version 5.1 – Eigenständiger Streckenexplorer
+
+Vollbild-Kartenansicht mit kompakter Airport-Leiste, Flugplan und Kalender, vier funktionalen Filtern und automatischem Fokus auf gewählte eingezeichnete Strecken. Ein Monatswechsel wählt einen gültigen Reisetag im neuen Monat; alle Anzeigen bleiben synchron. Flugplandaten und Originalkarte unverändert.
+
 ## Version 5.0 – Einheitlicher Flugplan
 
 Datumsabhängige künstliche Flugzeitabweichungen entfernt. Kalender und Flugplan zeigen mit identischen Filtern dieselben Verbindungen wie die Buchung. Tatsächliche Verkehrstage und Flugfrequenzen bleiben erhalten. Kompaktere, ruhigere Streckenansicht.
