@@ -182,3 +182,46 @@
 .fc-geo-label{font-size:calc(13px * var(--fc-unit));letter-spacing:calc(1.1px * var(--fc-unit))}
 .fc-town{font-size:calc(10px * var(--fc-unit))}
 .fc-town circle{r:calc(2px * var(--fc-unit))}
+/* Airline calendars and date previews */
+.fc-page{color:#202535;font-family:"DM Sans",Arial,sans-serif}
+@media(min-width:851px){.fc-workspace{grid-template-columns:clamp(355px,26vw,420px) minmax(0,1fr)}}
+.fc-route-mode .fc-airports{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);grid-template-rows:auto;padding:10px 12px}
+.fc-route-mode .fc-airports label:last-child{grid-area:1/3}
+.fc-route-mode .fc-swap{grid-area:1/2;align-self:end}
+.fc-route-status.found span{background:#e8faf0;color:#168452;padding:6px;border-radius:4px}
+.fc-route-title h2{font-size:19px}
+.fc-route-codes b{border:1px solid #d5d8dc;border-radius:4px;padding:1px 5px;font-size:12px}
+.fc-route-sub{font-size:12px}
+.fc-calendar-panel{margin:0 12px;border:1px solid #ddd;border-top:0;padding:13px 12px}
+.fc-calendar-panel:first-child{margin-top:10px;border-top:1px solid #ddd;border-radius:10px 10px 0 0}
+.fc-airline{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;border:0;background:white;color:#1c2335;padding:0 0 6px;text-align:left}
+.fc-airline strong{font-size:15px;font-weight:500}
+.fc-airline span{font-size:12px;color:#bf3544}
+.fc-airline .fc-week{display:flex;gap:3px;color:#374151}
+.fc-week i{font-style:normal;padding:3px;border:1px solid transparent;color:#aaa}
+.fc-week i.on{border-color:#ccc;border-radius:4px;color:#222}
+.fc-calendar-panel>small{color:#68707a;font-size:12px}
+.fc-calendar-nav b{font-size:17px;font-weight:700}
+.fc-calendar-nav button{background:white;border:0;font-size:23px}
+.fc-calendar-grid{gap:2px}
+.fc-weekday{font-size:12px;padding:7px 0;color:#737b85;text-transform:lowercase}
+.fc-calendar-day{height:clamp(32px,4.8vh,49px);border-radius:4px}
+.fc-calendar-day b{font-size:15px}
+.fc-calendar-day.none{background:repeating-linear-gradient(135deg,#fcfcfc 0 3px,#f1f1f1 3px 4px);color:#afb3bb}
+.fc-calendar-day.available{background:#e6fbef;color:#188751}
+.fc-calendar-day.available:is(:hover,.active,:focus-visible){background:#32c879;border-color:#32c879;color:white}
+.fc-calendar-day.none.active{border-color:#8b96a1}
+.fc-tip{display:none;pointer-events:none;position:fixed;z-index:1000;width:min(315px,95vw);background:#29292bed;color:white;border:3px solid #222;border-radius:6px;text-align:left;font-size:12px;max-height:47vh;overflow:hidden}
+.fc-tip>span{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;padding:7px;border-bottom:1px solid #222}
+.fc-tip small{color:#eee;font-size:11px;overflow-wrap:anywhere}
+.fc-price-cta:not(:disabled){background:#21af65;color:white;font-size:15px;padding:13px}
+.fc-price-cta:not(:disabled):hover{background:#15844c}
+.fc-mapframe{background:#bfe6f5}
+.fc-land path{fill:#f7f7f7;stroke:#c6cfd1}
+.fc-route{stroke:#c56b80;opacity:.72}
+.fc-pin.direct circle,.fc-key.direct{fill:#22418e;background:#22418e}
+.fc-pin.origin circle,.fc-pin.destination circle,.fc-key.origin{fill:#3479ff;background:#3479ff;stroke:white;stroke-width:2}
+.fc-pin.origin text,.fc-pin.destination text{fill:#144ba9}
+.fc-map-legend{border:0;border-radius:7px;box-shadow:0 1px 4px #0001}
+@media(min-width:851px){.fc-map-legend{display:grid;font-size:12px;bottom:32px;padding:11px}}
+@media(max-width:850px){.fc-map-legend strong{display:none}}
