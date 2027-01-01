@@ -239,3 +239,61 @@
 .fc-far .fc-geo-label text:not([data-action]),.fc-far .fc-geo-label [data-region=Venezuela],.fc-far .fc-geo-label [data-region=Madagaskar]{display:none}
 .fc-far .fc-pin:not(.origin,.destination) .fc-dot{stroke-width:1}
 @media(max-width:1180px){.fc-wide-toggle{display:none}}
+
+/* Airport page, date filter and map frame after the live FlightConnections page */
+.fc-brand{width:349px}
+.fc-airports label{height:46px;box-shadow:0 1px 4px #00000014}
+.fc-airports label span{display:flex;align-items:center;gap:6px}
+.fc-airports label span .fc-i{width:13px;height:13px}
+.fc-swap{height:40px;width:40px;display:grid;place-items:center}
+.fc-swapicon{width:17px;height:14px;stroke-width:1.9}
+.fc-arrow{width:22px;height:11px;stroke-width:2;margin:0 5px}
+.fc-route-title button{display:grid;place-items:center}
+.fc-masthead nav{align-items:center}
+.fc-masthead .fc-back{padding:9px 17px;border-radius:5px;background:#0d6efd;color:#fff}
+.fc-masthead .fc-back:hover{background:#0b5ed7}
+.fc-route-status span{display:flex;align-items:center;gap:7px}
+.fc-route-status button{font-size:12px}
+.fc-mapframe{margin:0 10px 10px 0;border-radius:12px}
+.fc-overview .fc-mapframe,.fc-wide .fc-mapframe{margin-left:10px}
+.fc-filters{padding-left:16px}
+.fc-overview .fc-filters,.fc-wide .fc-filters{padding-left:22px}
+.fc-datefilter{position:relative;display:flex;align-items:center;min-width:64px}
+.fc-datefilter label{position:relative;cursor:pointer}
+.fc-datefilter label span{height:21px;line-height:21px;padding-right:17px;font-weight:400;color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%237b7f87' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center/10px 6px}
+.fc-datefilter input{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0}
+.fc-datefilter input:focus-visible{opacity:1}
+.fc-datefilter button{width:22px;height:22px;margin-left:4px;padding:0;border:0;border-radius:50%;background:#ececee;color:#5b5e66;font-size:10px}
+.fc-pin:not(.origin,.destination)>text{display:none}
+.fc-close .fc-pin:not(.origin,.destination)>text,.fc-pin:is(:hover,:focus-visible,.via)>text{display:block}
+.fc-side-head{padding:11px 18px 10px;border:0;background:#0d6efd;color:#fff}
+.fc-side-head h2{margin:0 0 3px;font-size:16px;font-weight:600}
+.fc-side-head p{color:#fff;font-size:12.5px}
+.fc-crumbs{padding:9px 18px;background:#ebebec;color:#43464f;font-size:13px}
+.fc-crumbs button{padding:0;border:0;background:none;color:#0d6efd}
+.fc-sidebar-scroll>h3{margin:20px 18px 4px;font:600 16px/1.35 Inter,Arial,sans-serif;letter-spacing:0}
+.fc-sidebar-scroll>h4{margin:20px 18px 8px;font:600 14px/1.35 Inter,Arial,sans-serif;letter-spacing:0}
+.fc-lead,.fc-region-filter{margin:0 18px;color:var(--grey);font-size:13px}
+.fc-region-filter{margin-top:8px;color:var(--ink)}
+.fc-carriers{margin:0 18px;border:1px solid var(--line);border-radius:7px}
+.fc-carrier{display:flex;align-items:center;gap:10px;padding:8px 11px;font-size:13.5px}
+.fc-carrier+.fc-carrier{border-top:1px solid #eceded}
+.fc-carrier small{display:block;color:var(--grey);font-size:12px}
+.fc-carrier .fc-logo{width:34px}
+.fc-dest{justify-content:flex-start;gap:11px;padding:8px 18px}
+.fc-dest>b{flex:none;width:44px;text-align:center;font-size:12px}
+.fc-dest strong{font-weight:500}
+.fc-dest-info{margin-left:auto;text-align:right;white-space:nowrap;font-size:13px}
+.fc-route-sub .fc-i{margin-left:5px}
+.fc-route-codes .fc-arrow{width:19px}
+.fc-more :is(a,button){padding-left:8px}.fc-more .in{padding-left:30px}
+@media(max-width:1180px) and (min-width:851px){.fc-brand{width:auto}.fc-airports label{width:215px}}
+@media(max-width:850px){
+ .fc-brand{width:auto}
+ .fc-mapframe,.fc-overview .fc-mapframe,.fc-wide .fc-mapframe{margin:0}
+ .fc-masthead .fc-back{padding:6px 12px;font-size:13px}
+ .fc-airports label{height:40px}.fc-airports label span{display:none}
+ .fc-page:not(.fc-overview) .fc-map-legend{display:none}
+ .fc-filters,.fc-overview .fc-filters{padding-left:12px}
+}
+@media(min-width:851px){.fc-book-options{gap:2px}.fc-book-options select{font-size:12.5px;padding-right:15px!important}}

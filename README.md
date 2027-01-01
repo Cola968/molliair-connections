@@ -1,3 +1,7 @@
+## Version 5.3 – Abgleich mit FlightConnections
+
+„Daten: Alle“ ist Standard: Die Karte zeigt alle veröffentlichten Direktziele, ein gewähltes Datum nur die dieses Tages. Flughafenseite mit blauem Kopf, Airlines und Flügen pro Monat. Ortsnamen erscheinen beim Hineinzoomen oder Überfahren. Ein grüner Kalendertag öffnet die Preise, auf Touch-Geräten beim zweiten Tippen. Entfernungen sind aus der Blockzeit abgeleitete Modellwerte.
+
 ## Version 5.2 – Streckenkarte und datierter Flugplan
 
 Oberfläche nach acht FlightConnections-Referenzbildern: Kopfzeile mit Start und Ziel, Flughafenpunkte nach Zahl der Direktziele, einzelne Streckenlinien, Airline-Kalender mit „Beginnt im / Endet im“ und dunkle Flugzeiten-Pop-ups. Die nachgezeichneten Küsten und die fünf markierten Orte der Papierkarte sind unverändert; Mollihafen liegt nach Angabe an der Nordküste. Reale Flughäfen haben schematische Positionen; Kanada, Panama und das Land jenseits des Blattrands sind ergänzt.
