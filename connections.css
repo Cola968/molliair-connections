@@ -225,3 +225,79 @@
 .fc-map-legend{border:0;border-radius:7px;box-shadow:0 1px 4px #0001}
 @media(min-width:851px){.fc-map-legend{display:grid;font-size:12px;bottom:32px;padding:11px}}
 @media(max-width:850px){.fc-map-legend strong{display:none}}
+/* Map-first workspace */
+.fc-page .fc-masthead,.fc-page .fc-footnote,.fc-page .fc-airports[hidden]{display:none}
+.fc-page{font-family:Arial,sans-serif;color:#191d2c}
+.fc-page .fc-workspace{gap:0;position:relative}
+.fc-page .fc-map-column{background:white}
+.fc-page .fc-filters{height:60px;border:0;padding:0 12px;gap:12px}
+.fc-page .fc-filters label{border:0;font:600 13px/1.3 Arial,sans-serif;color:#272837;padding:5px 7px;min-width:118px}
+.fc-page .fc-filters label:first-of-type{min-width:148px}
+.fc-page .fc-filters select,.fc-page .fc-filters input{font-size:13px;font-weight:400;color:#646571;height:21px}
+.fc-home,.fc-more a,.fc-more button{color:#3274df;text-decoration:none;white-space:nowrap;font-size:14px}
+.fc-home{font-weight:bold;color:#22273a}
+.fc-wide-toggle{margin-left:auto;background:white;border:0;border-left:1px solid #eee;white-space:nowrap;color:#242638;font-size:13px;padding:8px 0 8px 14px}
+.fc-wide-toggle i{display:inline-block;width:38px;height:22px;border-radius:20px;vertical-align:middle;background:#eee;margin-left:5px;padding:2px}
+.fc-wide-toggle i:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+.fc-wide-toggle[aria-pressed=true] i{background:#3778ee}
+.fc-wide-toggle[aria-pressed=true] i:before{margin-left:auto}
+.fc-page .fc-mapframe{border-radius:11px;margin:0 7px 7px 0}
+.fc-page .fc-map-tools{top:12px;right:12px;gap:2px}
+.fc-page .fc-map-tools button{border:0;background:#fff;color:#62646a;font-size:21px;box-shadow:0 1px 4px #0002;border-radius:5px;width:36px;height:36px}
+.fc-reset-map{position:absolute;top:12px;right:57px;background:#ca3442;color:#fff;border:0;border-radius:6px;padding:0 14px;height:36px;font-size:14px}
+.fc-map-legend button{color:#23263a;border:0;background:none;font-size:12px;padding:0;text-align:left;font-weight:bold}
+.fc-map-legend.minimal span{display:none}
+.fc-geo-label{fill:#939699;font-weight:400;letter-spacing:.4px}
+.fc-pin.origin rect,.fc-pin.destination rect{fill:#3579f8}
+.fc-page .fc-pin:is(.origin,.destination) :is(text,tspan){fill:white;stroke:none;font-weight:500}
+.fc-page .fc-chosen{stroke:#15335e;stroke-width:3.5}
+.fc-page .fc-route{stroke:#c8718a;stroke-width:1}
+.fc-page .fc-pin.hub circle,.fc-key.hub{fill:#193a92;background:#193a92;r:calc(8px * var(--fc-unit))}
+.fc-page .fc-pin.medium circle,.fc-key.medium{fill:#3979ff;background:#3979ff;r:calc(7px * var(--fc-unit))}
+.fc-page .fc-pin.small circle,.fc-key.small{fill:#f6c52d;background:#f6c52d}
+.fc-page .fc-pin.single circle,.fc-key.single{fill:#e15e43;background:#e15e43}
+.fc-overview .fc-pin:not(.fc-region-pin) circle,.fc-key{stroke:#0005;border:1px solid #0004}
+.fc-page .fc-sidebar{border:0;padding:0 4px}
+.fc-page .fc-route-head{border:0;padding:18px 14px 0}
+.fc-page .fc-route-title{margin:14px 0 9px}
+.fc-route-title button{border:1px solid #ddd;background:white;width:34px;height:33px;border-radius:5px;color:#191d2c}
+.fc-page .fc-route-codes{padding:14px;border:1px solid #ddd;flex-wrap:wrap;border-radius:12px 12px 0 0;color:#181c2c;font-size:15px;box-shadow:0 1px 5px #0001}
+.fc-page .fc-route-sub{width:100%;margin:4px 0 0;text-align:left;color:#6b6d72;font-size:13px}
+.fc-page .fc-calendar-panel{margin:0 14px;border-radius:0;border-top:0;padding:17px 13px}
+.fc-page .fc-book-dock{position:static;margin:0 14px 18px;padding:14px 11px 8px;border:1px solid #ddd;border-top:0;border-radius:0 0 11px 11px;box-shadow:0 3px 6px #0001}
+.fc-book-options label{font-size:0}
+.fc-page .fc-book-options select{border:0;font-size:14px;color:#181c2c;padding:0}
+.fc-page .fc-price-cta:not(:disabled){background:linear-gradient(#42d684,#30bc6e);min-height:46px}
+.fc-more{display:grid;justify-items:start;gap:12px;padding:22px}
+.fc-more strong{font-size:17px}
+.fc-more button{padding:0;background:none;border:0;white-space:normal;text-align:left}
+.fc-page .fc-airports{padding:14px;border-color:#eee}
+.fc-page .fc-airports label{font-size:12px;color:#555}
+.fc-page .fc-airports select{height:40px;border-color:#ddd;font-size:14px}
+.fc-page .fc-dest{padding:13px 15px;font-size:14px;color:#232638}
+.fc-page .fc-dest:hover{background:#eef5ff}
+.fc-page .fc-dest>b{border:1px solid #ddd;border-radius:4px;padding:2px 6px}
+.fc-page.fc-wide .fc-sidebar{display:none}
+.fc-page.fc-wide .fc-workspace{grid-template-columns:1fr}
+.fc-wide .fc-mapframe{margin-left:7px}
+@media(min-width:851px){
+.fc-page.fc-overview .fc-workspace{grid-template-columns:1fr}
+.fc-overview .fc-sidebar{position:absolute;top:73px;left:20px;width:clamp(280px,23vw,355px);max-height:calc(100% - 265px);border-radius:10px;box-shadow:0 2px 10px #0002}
+.fc-overview .fc-mapframe{margin-left:7px}
+.fc-overview .fc-sidebar:not(:focus-within):not(:hover) .fc-sidebar-scroll{display:none}
+.fc-overview .fc-airports{display:block}
+.fc-overview .fc-airports :is(.fc-swap,label:last-child){display:none}
+.fc-overview .fc-airports label{display:block;font-size:0}
+.fc-overview .fc-airports select{border:0;height:26px;font-size:15px;font-weight:600}
+}
+@media(max-width:850px){
+.fc-page .fc-filters{gap:4px;padding:0 8px;height:55px}
+.fc-page .fc-mapframe{margin:0 6px;height:clamp(270px,42vh,455px)}
+.fc-page .fc-map-legend{font-size:10px;bottom:15px;max-width:80%;gap:3px 9px}
+.fc-page .fc-map-legend button{font-size:10px}
+.fc-page .fc-offmap{max-width:42%}
+.fc-page .fc-sidebar-scroll{max-height:none;overflow:visible}
+.fc-page.fc-wide .fc-mapframe{height:calc(100dvh - 65px)}
+.fc-overview .fc-airports{display:block}
+.fc-overview .fc-airports :is(button,label:last-child){display:none}
+}
