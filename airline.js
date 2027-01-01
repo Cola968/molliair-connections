@@ -251,12 +251,13 @@ function changeInput(e){if(e.target.id==='bookingAsOf'){const date=e.target.valu
   if(el.id==='fc-date'&&C.parseDay(el.value)&&el.value>=window.MolliairConnections.dateMin(STATE.asOf)&&el.value<=window.MolliairConnections.MAX){s.date=el.value;s.calendarMonth=s.date.slice(0,7);}
   if(el.id==='fc-scope')s.scope=el.value;
   if(el.id==='fc-stops')s.stops=Number(el.value);
+  if(el.id==='fc-window')s.window=['all','morning','afternoon','evening'].includes(el.value)?el.value:'all';
   if(el.id==='fc-all')s.all=el.checked;
   if(el.id==='fc-trip')s.trip=el.value==='round'?'round':'one';
   if(el.id==='fc-party')s.party=Math.max(1,Math.min(9,Number(el.value)||1));
   if(el.id==='fc-cabin')s.cabin=el.value==='business'?'business':'economy';
   if(el.id==='fc-return'&&C.parseDay(el.value)&&el.value>=s.date&&el.value<=window.MolliairConnections.MAX)s.returnDate=el.value;
-  s.selected='';s.expanded='';if(['fc-from','fc-to'].includes(el.id)){const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}render();return;
+  s.selected='';s.expanded='';if(['fc-from','fc-to'].includes(el.id)){s.focusPending=!!s.to;const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}render();return;
  }
  if(el.id==='networkSeason'){STATE.networkSeason=el.value;render();return}
  if(el.id==='networkYear'){STATE.networkYear=Number(el.value);render();return}
@@ -304,15 +305,15 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
   if(act==='fc-clear'){s.to='';s.selected='';s.region='';}
   if(act==='fc-region'){s.region=btn.dataset.region;s.to='';s.selected='';}
   if(act==='fc-swap'&&s.to){[s.from,s.to]=[s.to,s.from];s.selected='';s.region='';}
-  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act)){s.expanded='';const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}
+  if(['fc-target','fc-clear','fc-region','fc-swap'].includes(act)){s.focusPending=!!s.to;s.expanded='';const sc=document.querySelector('.fc-sidebar-scroll');if(sc)sc.scrollTop=0;}
   if(act==='fc-date'&&C.parseDay(btn.dataset.date)&&btn.dataset.date>=m.dateMin(STATE.asOf)&&btn.dataset.date<=m.MAX){s.date=btn.dataset.date;s.calendarMonth=s.date.slice(0,7);s.selected='';s.expanded='';}
-  if(act==='fc-month'&&/^\d{4}-\d{2}$/.test(btn.dataset.month)&&btn.dataset.month>=m.dateMin(STATE.asOf).slice(0,7)&&btn.dataset.month<=m.MAX.slice(0,7))s.calendarMonth=btn.dataset.month;
+  if(act==='fc-month')m.chooseMonth(D,C,F,s,STATE.asOf,bookings(),btn.dataset.month);
   if(act==='fc-timetable')s.timetable=s.timetable===false;
   if(act==='fc-flight'){const cur=m.snapshot(D,C,F,s,STATE.asOf,bookings()).selected;const same=cur?.id===btn.dataset.id;const opened=s.expanded===btn.dataset.id||(s.expanded===''&&same&&cur.stops>0);s.selected=btn.dataset.id;s.expanded=opened?null:btn.dataset.id;}
   if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
   if(act==='fc-local'){s.view=[445,25,755,503.333333];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
   if(act==='fc-reset'){s.view=m.makeState().view;$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
-  if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:s.trip==='round'?s.returnDate:[C.dateShift(s.date,7),m.MAX].sort()[0],trip:s.trip||'one',adults:s.party||1,children:0,infants:0});resetBooking();STATE.resultCabin=s.cabin||'economy';STATE.booking.fare=STATE.resultCabin==='business'?'BUSINESS':'CLASSIC';STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;go('results');return;}
+  if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:s.trip==='round'?s.returnDate:[C.dateShift(s.date,7),m.MAX].sort()[0],trip:s.trip||'one',adults:s.party||1,children:0,infants:0});resetBooking();STATE.resultCabin=s.cabin||'economy';STATE.booking.fare=STATE.resultCabin==='business'?'BUSINESS':'CLASSIC';STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;STATE.resultWindow=s.window||'all';go('results');return;}
   render();return;
  }
  if(act==='network-pin'){STATE.networkAirport=btn.dataset.airport;render();return}
