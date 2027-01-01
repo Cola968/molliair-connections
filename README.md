@@ -1,3 +1,9 @@
+## Version 5.2 – Streckenkarte und datierter Flugplan
+
+Oberfläche nach acht FlightConnections-Referenzbildern: Kopfzeile mit Start und Ziel, Flughafenpunkte nach Zahl der Direktziele, einzelne Streckenlinien, Airline-Kalender mit „Beginnt im / Endet im“ und dunkle Flugzeiten-Pop-ups. Die nachgezeichneten Küsten und die fünf markierten Orte der Papierkarte sind unverändert; Mollihafen liegt nach Angabe an der Nordküste. Reale Flughäfen haben schematische Positionen; Kanada, Panama und das Land jenseits des Blattrands sind ergänzt.
+
+`schedule-events.js` enthält alle datierten Abweichungen vom Wochenmuster (Pausen, andere Zeiten, Typwechsel, Zusatz- und Charterflüge). Mollicity–Molliburg hat in S27 und W27/28 drei oder vier Umläufe pro Tag. Alle Einträge passen in 3 E190-E2 und 5 E195-E2. Umsteigeverbindungen sind als geschützt oder als selbstständiger Transfer gekennzeichnet.
+
 ## Version 5.1.1 – Kartenskalierung
 
 Flughafensymbole und Beschriftungen behalten beim Zoomen ihre Bildschirmgröße, Richtungspfeile liegen auf der Strecke. Doppelte und ablenkende Bedienelemente entfernt.

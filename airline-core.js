@@ -2,8 +2,9 @@
 'use strict';
 const logic=(typeof require==='function'&&typeof module!=='undefined'&&module.exports)?require('./logic.js'):root.RouteLogic;
 const inventory=(typeof require==='function'&&typeof module!=='undefined'&&module.exports)?require('./inventory.js'):root.MolliairInventory;
+const events=(typeof require==='function'&&typeof module!=='undefined'&&module.exports)?require('./schedule-events.js'):root.MolliairScheduleEvents;
 const DAYS=['So','Mo','Di','Mi','Do','Fr','Sa'];
-const PRICES={'mol-mbg':54,'mol-mhh':49,'mol-stc':85,'mol-mst':77,'mol-mia':239,'mol-jfk':269,'mol-bos':249,'mol-iad':259,'mol-atl':279,'mbg-mia':249,'mol-bel':189,'mol-tnr':162,'mol-ccs':149,'mol-geo':179,'mol-pty':179,'ml-mbg-ccs':192};
+const PRICES={'mol-mbg':54,'mol-mhh':49,'mol-stc':85,'mol-mst':77,'mol-mia':239,'mol-jfk':269,'mol-bos':249,'mol-iad':259,'mol-atl':279,'mbg-mia':249,'mol-bel':189,'mol-tnr':162,'mol-ccs':149,'mol-geo':179,'mol-pty':179,'ml-mbg-ccs':192,'ml-mbg-kin':199,'ml-mbg-tnr':165};
 const FARES={LIGHT:{label:'LIGHT',extra:0,cabin:8,checked:0,change:'Gegen Gebühr',seat:false},CLASSIC:{label:'CLASSIC',extra:39,cabin:8,checked:23,change:'Gegen Gebühr',seat:false},FLEX:{label:'FLEX',extra:89,cabin:12,checked:23,change:'Kostenlos',seat:true},BUSINESS:{label:'BUSINESS',extra:199,cabin:12,checked:32,change:'Kostenlos',seat:true}};
 const ISO=/^\d{4}-\d{2}-\d{2}$/;
 function parseDay(s){if(typeof s!=='string'||!ISO.test(s))return null;const d=new Date(s+'T12:00:00Z');if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==s)return null;return d;}
@@ -14,14 +15,17 @@ function seasonForDate(s){
  if(s>='2027-10-31'&&s<='2028-03-25')return 'winter';
  return null;
 }
-// Dated round trips supplement the weekly rotations. Both times are in model time.
-const specials={
- '2027-04-18':['mol-atl',445,855,9800,'Charter'],
- '2027-07-06':['mol-mst',755,865,9400,'Zusatzflug'],
- '2027-07-16':['mol-mst',1090,1190,9402,'Zusatzflug'],
- '2027-08-12':['mol-mst',400,510,9404,'Zusatzflug'],
- '2027-08-28':['mol-mst',540,650,9406,'Zusatzflug']
-};
+// A return after midnight belongs to the rotation of the previous day.
+const serviceDate=(f,day)=>dateShift(day,-(f.serviceOffset||0));
+const matches=(f,date,[a,b,route,dep,days])=>date>=a&&date<=b&&f.routeId===route&&f.outDepart===dep&&days.includes(DAYS[parseDay(date).getUTCDay()]);
+const paused=(f,day)=>{const date=serviceDate(f,day);return events.pauses.some(r=>matches(f,date,r));};
+function adjust(f,day,route){
+ const date=serviceDate(f,day),r=events.retimes.find(r=>matches(f,date,r)),s=events.swaps[date]?.find(([id,dep])=>f.routeId===id&&f.outDepart===dep);
+ if(r){const depart=f.from===route.from?r[5]:r[6],[h,m]=depart.split(':').map(Number);f={...f,depart,departMinute:h*60+m};}
+ return s?{...f,aircraft:s[2],seats:s[2]==='E195-E2'?132:106}:f;
+}
+// One airline (or the Molliair group) carries the whole trip: protected connection. Otherwise a self-transfer.
+function transferType(it){if(it.legs.length<2)return 'Direktflug';const c=new Set(it.legs.map(l=>l.carrier==='MC'?'ML':l.carrier));return c.size===1?'Geschützter Umstieg':'Selbstständiger Transfer';}
 function dateFlights(data,s,{includeOtherAirlines=false}={}){
  const d=parseDay(s);if(!d||d.getUTCFullYear()>2030||d.getUTCFullYear()<2026)return[];
  const opts=includeOtherAirlines?{}:{airlines:['ML','MC']};
@@ -31,18 +35,15 @@ function dateFlights(data,s,{includeOtherAirlines=false}={}){
  if(data.seasonSchedules&&(seasonForDate(s)||data.legacySchedules&&s>='2026-11-23'&&s<'2027-03-28')){
    flights=flights.filter(f=>!f.serviceOffset).concat(select(dateShift(s,-1)).filter(f=>f.serviceOffset===1));
  }
- if(specials[s]){
-  const [routeId,out,back,number,serviceType]=specials[s];
-  const route=data.routes.find(r=>r.id===routeId);
-  if(route){
-   const long=routeId==='mol-atl';
-   for(const [i,departMinute] of [out,back].entries()){
-    const flightNo='ML'+(number+i),dest=long?'ATL':'MST';
-    flights.push({routeId,id:routeId+'-'+flightNo,carrier:'ML',flightNo,serviceType,
-     from:i?dest:'MOL',to:i?'MOL':dest,day:dateDay(s),duration:route.duration,
-     departMinute,depart:logic.fmtTime(departMinute),aircraft:long?'E195-E2':'E190-E2',
-     seats:long?132:106,business:long,seasonal:true,serviceOffset:0,partner:null});
-   }
+ flights=flights.filter(f=>!paused(f,s)).map(f=>adjust(f,s,data.routes.find(r=>r.id===f.routeId)));
+ for(const [routeId,out,back,number,serviceType] of events.specials[s]||[]){
+  const route=data.routes.find(r=>r.id===routeId);if(!route)continue;
+  for(const [i,departMinute] of [out,back].entries()){
+   const flightNo='ML'+(number+i);
+   flights.push({routeId,id:routeId+'-'+flightNo,carrier:'ML',flightNo,serviceType,
+    from:i?route.to:route.from,to:i?route.from:route.to,day:dateDay(s),duration:route.duration,
+    departMinute,depart:logic.fmtTime(departMinute),aircraft:route.aircraft,
+    seats:route.seats,business:!!route.business,seasonal:true,serviceOffset:0,partner:null});
   }
  }
  return flights.map(f=>{
@@ -147,5 +148,5 @@ function quote(itineraries,passengers,fare='LIGHT',extras={}){
 function dateShift(s,delta){const d=parseDay(s);if(!d)return null;d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10);}
 function fmtDate(s,long=false){const d=parseDay(s);return d?new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:long?'long':'short',year:'numeric',timeZone:'UTC',...(long?{weekday:'long'}:{})}).format(d):'–'};
 function timeDuration(minutes){const m=Math.max(0,Number(minutes)||0);return `${Math.floor(m/60)} Std. ${String(m%60).padStart(2,'0')} Min.`;}
-const api={DAYS,FARES,PRICES,parseDay,dateDay,seasonForDate,networkFlights,dateFlights,numericPrice,toItinerary,search,returnThreshold,validReturn,nextAvailableDates,quote,passengersCount,dateShift,fmtDate,timeDuration};root.AirlineCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={DAYS,FARES,PRICES,parseDay,dateDay,seasonForDate,networkFlights,dateFlights,transferType,numericPrice,toItinerary,search,returnThreshold,validReturn,nextAvailableDates,quote,passengersCount,dateShift,fmtDate,timeDuration};root.AirlineCore=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

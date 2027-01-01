@@ -1,7 +1,7 @@
 /* Molliair operational planning dataset, 2026–2030. */
 (function(root){
 const airports=[
- ['MOL','Mollicity','Molliland',628,375,1600000],['MBG','Molliburg','Molliland',514,338,120000],['MHH','Mollihausen','Molliland',666,309,62000],['MHF','Mollihafen','Molliland',556,463,38000],
+ ['MOL','Mollicity','Molliland',628,375,1600000],['MBG','Molliburg','Molliland',514,338,120000],['MHH','Mollihausen','Molliland',666,309,62000],['MHF','Mollihafen','Molliland',598,232,38000],
  ['STC','Stachelcity','Stachelland',955,238,800000],['MST','Miastadt','Mialand',1002,514,19000],
  ['JFK','New York-JFK','USA',169,177,0],['IAD','Washington-Dulles','USA',115,193,0],['MIA','Miami','USA',164,227,0],['BOS','Boston','USA',208,156,0],['YYZ','Toronto','Kanada',146,129,0],
  ['BEL','Belém','Brasilien',224,453,0],['GRU','São Paulo','Brasilien',231,578,0],['FOR','Fortaleza','Brasilien',290,501,0],['REC','Recife','Brasilien',306,545,0],
@@ -52,7 +52,10 @@ const routes=[
  {id:'bw-mbg-bgi',from:'MBG',to:'BGI',carrier:'BW',byYear:{2026:3,2027:3,2030:3},aircraft:'E190',seats:100,depart:'13:40',returnDepart:'05:25',duration:225,days:['Mi','Fr','So'],seasonal:true},
  {id:'sc-mhh-bgi',from:'MHH',to:'BGI',carrier:'SC',byYear:{2026:1,2027:1,2030:1},aircraft:'E175',seats:76,depart:'12:00',returnDepart:'06:15',duration:220,days:['Sa'],seasonal:true},
  {id:'sc-mhf-bgi',from:'MHF',to:'BGI',carrier:'SC',byYear:{2026:2,2027:2,2030:2},aircraft:'Dornier 228',seats:19,depart:'10:15',returnDepart:'06:20',duration:220,days:['Sa','So'],seasonal:true},
- {id:'ml-mbg-ccs',from:'MBG',to:'CCS',carrier:'ML',byYear:{2026:0,2027:0,2030:1},aircraft:'E190-E2',seats:106,depart:'10:35',returnDepart:'06:25',duration:240,days:['Sa'],seasonal:true}
+ {id:'ml-mbg-ccs',from:'MBG',to:'CCS',carrier:'ML',byYear:{2026:0,2027:0,2030:1},aircraft:'E190-E2',seats:106,depart:'10:35',returnDepart:'06:25',duration:240,days:['Sa'],seasonal:true},
+ // Charter-only markets ex Molliburg: no weekly frequency, flown on the dates in schedule-events.js.
+ {id:'ml-mbg-kin',from:'MBG',to:'KIN',carrier:'ML',byYear:{2026:0,2027:0,2030:0},aircraft:'E190-E2',seats:106,depart:'08:00',returnDepart:'13:00',duration:245,days:['Sa'],seasonal:true},
+ {id:'ml-mbg-tnr',from:'MBG',to:'TNR',carrier:'ML',byYear:{2026:0,2027:0,2030:0},aircraft:'E190-E2',seats:106,depart:'08:00',returnDepart:'12:00',duration:180,days:['Sa'],seasonal:true}
 ];
 const week=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const s27={
