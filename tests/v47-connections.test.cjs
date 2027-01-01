@@ -57,7 +57,7 @@ test('network UI preserves exact date, direction, stops, airline scope, and disp
  assert.match(e('app').innerHTML,/Flight Connections/);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-region',region:'USA'}})}});assert.equal(app.STATE.connections.region,'USA');assert.match(e('app').innerHTML,/Zielgebiet: USA/);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-clear'}})}});assert.equal(app.STATE.connections.region,'');
- for(const [id,value] of [['fc-from','MIA'],['fc-to','MBG'],['fc-date','2026-11-27'],['fc-stops','2'],['fc-scope','arg']])handlers.change({target:{id,value}});
+ for(const [id,value] of [['fc-from','MIA'],['fc-to','MBG'],['fc-date','2026-11-27'],['fc-stops','2'],['fc-scope','arg'],['fc-trip','one']])handlers.change({target:{id,value}});
  assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:50/);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-month',month:'2026-12'}})}});assert.ok(app.STATE.connections.date.startsWith('2026-12-'));assert.equal(app.STATE.connections.calendarMonth,'2026-12');assert.ok(M.snapshot(D,C,F,app.STATE.connections,asOf).view.list.length>0);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-date',date:'2026-11-27'}})}});assert.equal(app.STATE.connections.calendarMonth,'2026-11');

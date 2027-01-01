@@ -44,3 +44,11 @@ test('connections are labelled protected only when one airline carries the whole
  const kinds=new Set(all.map(i=>C.transferType(i)));assert.ok(kinds.has('Geschützter Umstieg')&&kinds.has('Selbstständiger Transfer'));
  for(const i of all)if(i.stops)assert.equal(C.transferType(i)==='Geschützter Umstieg',new Set(i.legs.map(l=>l.carrier)).size===1);
 });
+test('"Alle" lists exactly the published nonstop markets and opens a month with flights',()=>{
+ const M=require('../connections'),F=require('../selection'),asOf='2026-11-27',s={...M.makeState(),overview:false},snap=M.snapshot(D,C,F,s,asOf),want=new Map();
+ for(const d of days(asOf,'2028-03-25'))for(const f of C.dateFlights(D,d,{includeOtherAirlines:true}))if(f.from==='MOL')want.set(f.to,(want.get(f.to)||0)+1);
+ assert.deepEqual(Object.keys(snap.direct).sort(),[...want.keys()].sort());
+ for(const [to,n] of want)assert.equal(Object.values(snap.direct[to].months).reduce((a,b)=>a+b,0),n,to);
+ const k={...s,from:'MBG',to:'KIN'};M.jumpToService(D,C,F,k,asOf,[]);assert.ok(M.snapshot(D,C,F,k,asOf).view.list.length>0);
+ const t={...k,date:'2027-07-05',dateSet:true};M.jumpToService(D,C,F,t,asOf,[]);assert.equal(t.date,'2027-07-05');
+});
