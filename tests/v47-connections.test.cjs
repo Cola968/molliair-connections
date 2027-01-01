@@ -57,16 +57,17 @@ test('network UI preserves exact date, direction, stops, airline scope, and disp
  handlers.click({target:{closest:()=>({dataset:{action:'fc-clear'}})}});assert.equal(app.STATE.connections.region,'');
  for(const [id,value] of [['fc-from','MIA'],['fc-to','MBG'],['fc-date','2026-11-27'],['fc-stops','2'],['fc-scope','arg']])handlers.change({target:{id,value}});
  assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:50/);
- handlers.click({target:{closest:()=>({dataset:{action:'fc-month',month:'2026-12'}})}});assert.equal(app.STATE.connections.date,'2026-11-27');assert.equal(app.STATE.connections.calendarMonth,'2026-12');
+ handlers.click({target:{closest:()=>({dataset:{action:'fc-month',month:'2026-12'}})}});assert.ok(app.STATE.connections.date.startsWith('2026-12-'));assert.equal(app.STATE.connections.calendarMonth,'2026-12');assert.ok(M.snapshot(D,C,F,app.STATE.connections,asOf).view.list.length>0);
+ handlers.click({target:{closest:()=>({dataset:{action:'fc-date',date:'2026-11-27'}})}});assert.equal(app.STATE.connections.calendarMonth,'2026-11');
  handlers.click({target:{closest:()=>({dataset:{action:'fc-timetable'}})}});assert.equal(app.STATE.connections.timetable,false);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-timetable'}})}});assert.equal(app.STATE.connections.timetable,true);
  handlers.click({target:{closest:()=>({dataset:{action:'fc-book'}})}});
  assert.equal(loc.hash,'#/results');assert.equal(app.STATE.form.from,'MIA');assert.equal(app.STATE.form.to,'MBG');assert.equal(app.STATE.form.dateOut,'2026-11-27');assert.equal(app.STATE.form.trip,'one');assert.equal(app.STATE.airlineScope,'arg');assert.equal(app.STATE.connectionFilter,'all');
  app.render();assert.match(e('app').innerHTML,/03:45/);assert.match(e('app').innerHTML,/10:50/);assert.deepEqual(errors,[]);
  loc.hash='#/network';app.render();
- for(const [id,value] of [['fc-from','MOL'],['fc-to','MBG'],['fc-date','2027-07-05'],['fc-stops','0'],['fc-trip','round'],['fc-party','2'],['fc-cabin','business'],['fc-return','2027-07-12']])handlers.change({target:{id,value}});
+ for(const [id,value] of [['fc-from','MOL'],['fc-to','MBG'],['fc-date','2027-07-05'],['fc-stops','0'],['fc-window','afternoon'],['fc-trip','round'],['fc-party','2'],['fc-cabin','business'],['fc-return','2027-07-12']])handlers.change({target:{id,value}});
  handlers.click({target:{closest:()=>({dataset:{action:'fc-book'}})}});
- assert.equal(app.STATE.form.trip,'round');assert.equal(app.STATE.form.adults,2);assert.equal(app.STATE.form.dateIn,'2027-07-12');assert.equal(app.STATE.resultCabin,'business');assert.equal(app.STATE.booking.fare,'BUSINESS');
+ assert.equal(app.STATE.form.trip,'round');assert.equal(app.STATE.form.adults,2);assert.equal(app.STATE.form.dateIn,'2027-07-12');assert.equal(app.STATE.resultCabin,'business');assert.equal(app.STATE.resultWindow,'afternoon');assert.equal(app.STATE.booking.fare,'BUSINESS');
  loc.hash='#/network-planning';app.render();assert.match(e('app').innerHTML,/Unser Streckennetz/);
 });
 test('monthly calendar counts exact searched flights, including date boundaries and leap days',()=>{
@@ -98,4 +99,21 @@ test('scheduled duration and arrival are fixed to the canonical rotation, with n
   assert.equal((M.render(D,C,F,s,asOf,[],G).match(/class="fc-schedule-row /g)||[]).length,day.count);
   assert.equal(new Set(snap.view.list.map(i=>i.id)).size,day.count);
  }
+});
+
+test('month changes synchronize calendar, selected service day and route options; focus preserves original map coordinates',()=>{
+ const s={...M.makeState(),to:'MST',date:'2027-07-05',calendarMonth:'2027-07'};
+ assert.equal(M.chooseMonth(D,C,F,s,asOf,[],'2028-03'),true);
+ assert.ok(s.date.startsWith('2028-03-'));assert.ok(s.date<=M.MAX);
+ const snap=M.snapshot(D,C,F,s,asOf);assert.ok(snap.view.list.length>0);
+ const days=M.monthData(D,C,F,s,asOf).days;assert.equal(days.find(d=>d.date===s.date).count,snap.view.list.length);
+ const html=M.render(D,C,F,s,asOf,[],G);assert.match(html,new RegExp('id="fc-date" type="date" value="'+s.date+'"'));assert.ok(html.includes(C.fmtDate(s.date,true)));assert.match(html,new RegExp('data-date="'+s.date+'" aria-pressed="true"'));
+ M.focusRoute(s,snap);const [x,y,w,h]=s.view;assert.ok(w< G.width);for(const code of [s.from,s.to]){const [px,py]=M.pos(code);assert.ok(px>=x&&px<=x+w&&py>=y&&py<=y+h);}
+ const fixed=s.date;assert.equal(M.chooseMonth(D,C,F,s,asOf,[],'2028-04'),false);assert.equal(s.date,fixed);
+});
+test('departure window applies equally to map, calendar, timetable and booking selection',()=>{
+ const s={...M.makeState(),to:'MBG',date:'2027-07-05',window:'afternoon'};
+ const snap=M.snapshot(D,C,F,s,asOf);const raw=C.search(D,s.from,s.to,s.date,{maxStops:0,airlineScope:'all',asOf,limit:Infinity});const expected=F.select(raw,{party:1,mode:'time',departWindow:'afternoon'});
+ assert.deepEqual(snap.view.list,expected.list);assert.ok(snap.view.list.length>0);assert.ok(snap.view.list.every(i=>i.legs[0].departMinute>=720&&i.legs[0].departMinute<1080));
+ assert.equal(M.monthData(D,C,F,s,asOf).days.find(d=>d.date===s.date).count,expected.list.length);
 });
