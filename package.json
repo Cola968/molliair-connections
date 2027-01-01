@@ -1,6 +1,6 @@
 {
   "name": "molliair-airline",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "private": true,
   "description": "Molliair passenger website with route search and locally saved booking previews",
   "scripts": {
