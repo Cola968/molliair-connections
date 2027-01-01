@@ -126,3 +126,17 @@ test('zoom changes label size without altering geographic anchors, and selected 
  M.mapScale(s,svg);const k=Number(props.get('--fc-unit'));assert.ok(k<1);assert.equal(Number(attrs.get('x')),100+14*k);assert.equal(cattrs.get('cx'),'100');
  const html=M.map(D,s,snap);assert.match(html,/marker-mid="url\(#fc-arrow\)"/);assert.match(M.path('MOL','MST',true),/Q.*Q/);
 });
+test('dated supplements have paired returns and match the booking calendar',()=>{
+ for(const [date,to,no] of [['2027-04-18','ATL','ML9800'],['2027-07-06','MST','ML9400'],['2027-07-16','MST','ML9402'],['2027-08-12','MST','ML9404'],['2027-08-28','MST','ML9406']]){
+  const pair=C.dateFlights(D,date).filter(l=>l.serviceType);
+  assert.equal(pair.length,2);
+  assert.equal(pair[1].from,to);assert.equal(pair[1].to,'MOL');
+  assert.ok(pair[1].departMinute>=pair[0].arriveMinute+45);
+  const s={...M.makeState(),to,date};
+  const days=M.monthData(D,C,F,s,asOf).days;
+  const flights=days.flatMap(day=>day.flights).filter(i=>i.flightNo===no);
+  assert.deepEqual(flights.map(i=>[i.date,i.depart,i.arrive]),[[date,pair[0].depart,pair[0].arrive]]);
+  if(to==='ATL')assert.equal(days.filter(d=>d.count).length,1);
+  if(no==='ML9402')assert.equal(days[15].count,2);
+ }
+});
