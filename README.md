@@ -1,3 +1,7 @@
+## Version 5.1.1 – Kartenskalierung
+
+Flughafensymbole und Beschriftungen behalten beim Zoomen ihre Bildschirmgröße, Richtungspfeile liegen auf der Strecke. Doppelte und ablenkende Bedienelemente entfernt.
+
 ## Version 5.1 – Eigenständiger Streckenexplorer
 
 Vollbild-Kartenansicht mit kompakter Airport-Leiste, Flugplan und Kalender, vier funktionalen Filtern und automatischem Fokus auf gewählte eingezeichnete Strecken. Ein Monatswechsel wählt einen gültigen Reisetag im neuen Monat; alle Anzeigen bleiben synchron. Flugplandaten und Originalkarte unverändert.
