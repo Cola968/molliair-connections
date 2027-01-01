@@ -1,303 +1,241 @@
-/* Flight Connections – standalone map workspace. */
+/* Flight Connections. Proportions, colours and controls follow the user's eight reference images. */
 .page-is-network{margin:0;overflow:hidden;background:#fff}
 .page-is-network .utility-bar,.page-is-network .site-header,.page-is-network .footer{display:none!important}
 .page-is-network #site,.page-is-network #app{width:100%;margin:0;min-height:0;padding:0;max-width:none}
-.fc-page{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#243b46;font:13px/1.45 Arial,"DM Sans",sans-serif}
+.fc-page{--ink:#22263a;--grey:#7b7f87;--line:#dedfe2;--blue:#4e75f7;--green:#58da7a;--red:#c8323f;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:14px/1.4 Inter,Arial,sans-serif;letter-spacing:0}
 .fc-page *{box-sizing:border-box}
-.fc-page button,.fc-page select,.fc-page input{font-family:inherit}
+.fc-page :is(button,select,input){font-family:inherit;letter-spacing:0;color:inherit}
+.fc-page :is(h2,strong,b){font-family:inherit;letter-spacing:0}
 .fc-page button{cursor:pointer}
 .fc-page button:disabled{cursor:default}
-.fc-page button:focus-visible,.fc-page select:focus-visible,.fc-page input:focus-visible,.fc-page a:focus-visible{outline:2px solid #227e81;outline-offset:2px}
-.fc-masthead{height:51px;flex-shrink:0;display:flex;align-items:center;padding:0 18px;gap:15px;border-bottom:1px solid #d5dee0;background:white;z-index:2}
-.fc-brand{text-decoration:none;letter-spacing:-.08em;font-weight:800;font-size:23px;color:#143a4c;line-height:1}
+.fc-page :is(button,select,input,a,.fc-pin):focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.fc-i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fc-i .solid{fill:currentColor}.fc-i .cut{stroke:#fff;stroke-width:1.9}
+
+/* One quiet chevron for every select */
+.fc-page select{appearance:none;-webkit-appearance:none;color:var(--ink);padding-right:17px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%237b7f87' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 2px center/10px 6px!important}
+.fc-page select:disabled{opacity:1;color:var(--grey)}
+
+/* Header */
+.fc-masthead{height:74px;flex:none;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #eceded;background:#fff;z-index:3}
+.fc-brand{width:248px;flex:none;text-decoration:none;letter-spacing:-.06em;font-weight:700;font-size:24px;color:#143a4c}
 .fc-brand span{color:#699731}
-.fc-masthead h1{font-size:15px;font-weight:600;letter-spacing:0;border-left:1px solid #dce2e4;margin:0;padding-left:15px}
-.fc-masthead nav{margin-left:auto;display:flex;align-items:center;gap:20px}
-.fc-masthead nav a{font-size:12px;color:#385761;text-decoration:none}
-.fc-masthead .fc-back{color:#246d73;font-weight:600}
-.fc-workspace{display:grid;grid-template-columns:360px minmax(0,1fr);flex:1;min-height:0}
-.fc-sidebar{display:flex;flex-direction:column;min-height:0;min-width:0;background:#fff;border-right:1px solid #cdd7dc;z-index:1;overflow:hidden}
-.fc-airports{position:relative;display:grid;grid-template-columns:1fr 30px;grid-template-rows:auto auto;gap:7px 8px;padding:13px 15px;border-bottom:1px solid #e1e6e8}
-.fc-airports label{grid-column:1;display:grid;gap:3px;font-size:10px;font-weight:600;color:#62757d}
-.fc-airports label:first-child{grid-row:1}
-.fc-airports label:last-child{grid-row:2}
-.fc-airports select,.fc-book-options select,.fc-return input{width:100%;height:34px;border:1px solid #ced9dc;border-radius:4px;padding:0 9px;background:#fff;color:#243b46;font-size:12px;font-weight:500;min-width:0}
-.fc-swap{grid-column:2;grid-row:1/3;align-self:center;background:#f3f6f6;border:1px solid #d4dee0;color:#315b65;width:30px;height:34px;border-radius:4px;font-size:19px}
-.fc-swap:disabled{opacity:.4}
-.fc-route-head{padding:10px 15px 12px;border-bottom:1px solid #deE5e7}
-.fc-route-status{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#276b51}
-.fc-route-status span{flex:1}
-.fc-route-status.empty{color:#7d8285}
-.fc-route-status button,.fc-route-title button{border:0;background:#f3f5f5;width:27px;height:27px;color:#39565e;border-radius:3px;font-size:17px}
-.fc-route-title{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:6px 0}
-.fc-route-title h2{margin:0;font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
-.fc-route-title h2 span{color:#8d9fa3}
-.fc-route-codes{display:flex;align-items:center;gap:7px;color:#50666e;font-size:11px}
-.fc-route-codes b{font-size:11px;color:#263f48;font-weight:600;letter-spacing:.04em}
-.fc-route-sub{margin-left:auto;color:#6b7b82;font-size:10px;text-align:right}
-.fc-side-head{padding:12px 15px;border-bottom:1px solid #dce5e7}
-.fc-side-head h2{margin:5px 0;font-size:18px}
-.fc-side-head p{margin:3px 0;color:#62757d;font-size:12px}
-.fc-status{font-size:11px;color:#6a7c84}
-.fc-textbtn,.fc-link{background:none;border:0;padding:2px 0;color:#246b75;font-size:11px;font-weight:600}
-.fc-sidebar-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c9cd transparent}
-.fc-dest{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #edf0f1;padding:11px 15px;color:#293d45}
-.fc-dest:hover{background:#edf5f5}
-.fc-dest span:first-child{display:grid;gap:3px}
-.fc-dest b{font-size:13px;font-weight:600}
-.fc-dest small{color:#6e8289;font-size:11px}
-.fc-dest>span:last-child{font-size:12px;color:#526b74}
-.fc-region-filter{font-weight:600;color:#246b75!important}
-.fc-timetable-panel,.fc-calendar-panel{padding:13px 15px;border-bottom:1px solid #e2e8ea}
-.fc-timetable-panel{padding-bottom:10px}
-.fc-section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
-.fc-section-title strong{font-size:13px;font-weight:700;color:#2c4148}
-.fc-section-title small{display:block;color:#71838a;font-size:11px;margin-top:1px}
-.fc-operator{margin-top:11px;border:1px solid #dce4e6;border-radius:4px;overflow:hidden}
-.fc-operator-head{background:#f7f9f9;padding:8px 9px;border-bottom:1px solid #e0e7e8}
-.fc-operator-head>div{display:flex;justify-content:space-between;align-items:baseline;gap:7px}
-.fc-operator-head strong{font-weight:700;font-size:12px}
-.fc-operator-head small{font-size:10px;color:#647981;text-align:right}
-.fc-schedule-row{display:grid;grid-template-columns:1.1fr 1fr 9px;align-items:center;gap:7px;min-height:38px;width:100%;border:0;border-bottom:1px solid #edf0f1;background:white;text-align:left;padding:6px 9px;color:#273d46}
-.fc-schedule-item:last-child .fc-schedule-row{border-bottom:0}
-.fc-schedule-row.selected{background:#e8f2f1}
-.fc-schedule-row:hover{background:#f1f7f6}
-.fc-schedule-clock,.fc-schedule-meta{display:grid;gap:1px;min-width:0;line-height:1.35}
-.fc-schedule-clock b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
-.fc-schedule-clock sup{font-size:9px}
-.fc-schedule-meta strong{font-size:11px;font-weight:600;overflow-wrap:anywhere}
-.fc-schedule-clock small,.fc-schedule-meta small{font-size:10px;color:#6b7e86;overflow-wrap:anywhere}
-.fc-schedule-chevron{color:#6b8d95;font-size:16px}
-.fc-schedule-detail{background:#f3f7f7;padding:8px 10px;color:#344d55;font-size:11px;border-top:1px solid #dce6e6}
-.fc-schedule-detail div{display:grid;gap:3px}
-.fc-schedule-detail small{font-size:10px;color:#62757d}
-.fc-schedule-detail p{color:#46737b;font-size:11px;border-left:2px solid #b1c9c7;padding-left:7px}
-.fc-all{display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7c82;margin-top:10px}
-.fc-all input{width:14px;height:14px;accent-color:#287c76}
-.fc-small,.fc-empty{font-size:12px;color:#64777e;margin:9px 0;line-height:1.5}
-.fc-calendar-caption{display:flex;align-items:baseline;justify-content:space-between;gap:7px;color:#344b53}
-.fc-calendar-caption strong{font-size:13px}
-.fc-calendar-caption span{font-size:10px;color:#72868b}
-.fc-calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px}
-.fc-calendar-nav b{font-size:13px;font-weight:600}
-.fc-calendar-nav button{background:#f3f6f6;border:1px solid #dce5e5;border-radius:3px;font-size:18px;color:#406068;width:27px;height:25px;line-height:1}
-.fc-calendar-nav button:disabled{opacity:.35}
-.fc-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.fc-weekday{text-align:center;color:#839095;font-size:10px;padding:5px 0}
-.fc-calendar-day{display:grid;place-items:center;min-height:31px;border:1px solid transparent;border-radius:3px;background:#f6f7f7;color:#9aa7ad;padding:0;font-variant-numeric:tabular-nums}
-.fc-calendar-day b{font-size:12px;font-weight:600}
-.fc-calendar-day.available{background:#e5f1e9;color:#226245}
-.fc-calendar-day.planned{background:#f7efe0;color:#896d39}
-.fc-calendar-day.active{background:#286d69;color:white;border-color:#1d625c}
-.fc-calendar-day:not(:disabled):hover{border-color:#277e7b}
-.fc-calendar-day:disabled{opacity:.35}
-.fc-calendar-legend{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:10px;color:#71838a;margin-top:9px;line-height:1.4}
-.fc-calendar-legend i{display:inline-block;background:#cde4d3;width:9px;height:9px;margin-left:4px;border-radius:2px}
-.fc-calendar-legend i:first-child{margin-left:0}
-.fc-calendar-legend i.planned{background:#eddcbb}
-.fc-calendar-legend i.none{background:#e6e8e9}
-.fc-book-dock{flex:none;padding:11px 15px 10px;border-top:1px solid #d5e0e3;background:#fff}
-.fc-book-options{display:grid;grid-template-columns:1.1fr .85fr 1fr;gap:6px;margin-bottom:8px}
-.fc-book-options label,.fc-return{display:grid;gap:4px;color:#6d8086;font-size:10px;min-width:0}
-.fc-book-options select{height:31px;font-size:11px;padding:0 4px}
-.fc-return{margin:3px 0 8px}
-.fc-price-cta{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:4px;background:#c9e93a;color:#193a37;padding:11px 10px;font-weight:700;font-size:13px}
-.fc-price-cta b{white-space:nowrap}
-.fc-price-cta:disabled{background:#e9eeee;color:#8d9c9d}
-.fc-book-dock>small{display:block;font-size:10px;color:#7e8c92;text-align:center;margin-top:6px}
+.fc-masthead h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.fc-airports{position:relative;display:flex;align-items:center;gap:8px;min-width:0}
+.fc-airports label{display:flex;align-items:center;gap:8px;width:266px;min-width:0;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 10px;color:var(--grey);font-size:13px}
+.fc-airports label:focus-within{border-color:var(--blue)}
+.fc-airports select{flex:1;min-width:0;width:100%;height:40px;border:0;padding:0;background:#fff;font-size:15px;font-weight:500;outline:0!important;text-overflow:ellipsis}
+.fc-swap{width:38px;height:38px;flex:none;padding:0;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:18px}
+.fc-swap:disabled{opacity:.35}
+.fc-to-clear{width:30px;height:38px;border:0;background:none;color:var(--grey)!important;font-size:22px;padding:0}
+.fc-masthead nav{margin-left:auto;display:flex;gap:22px}
+.fc-masthead nav a{font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.fc-masthead .fc-back{font-weight:600;color:#3d6be0}
+
+/* Layout */
+.fc-workspace{display:grid;grid-template-columns:367px minmax(0,1fr);flex:1;min-height:0}
+.fc-sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;overflow:hidden}
+.fc-sidebar-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cfd2d6 transparent}
 .fc-map-column{display:flex;flex-direction:column;min-width:0;min-height:0}
-.fc-filters{display:flex;align-items:center;gap:0;flex-shrink:0;background:#fff;border-bottom:1px solid #cfdadd;min-height:53px;padding:0 14px;overflow:auto}
-.fc-filters label{display:grid;gap:1px;min-width:100px;padding:5px 18px 5px 10px;border-right:1px solid #e1e6e8;font-size:10px;color:#657b82;font-weight:600}
-.fc-filters label:last-child{border-right:0}
-.fc-filters select,.fc-filters input{font:500 13px/1.4 Arial,sans-serif;color:#2b424b;border:0;width:100%;background:#fff;min-width:0;padding:1px 5px 1px 0;height:25px}
-.fc-mapframe{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:#c9e2e8;display:grid;place-items:center}
-#fc-map{width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;display:block}
+.fc-overview .fc-workspace,.fc-wide .fc-workspace{grid-template-columns:minmax(0,1fr)}
+.fc-overview .fc-sidebar,.fc-wide .fc-sidebar{display:none}
+
+/* Filter bar */
+.fc-filters{height:59px;flex:none;display:flex;align-items:center;gap:26px;padding:0 0 0 14px;background:#fff}
+.fc-filters label{display:grid;gap:1px;font-size:13px;font-weight:600;white-space:nowrap}
+.fc-filters :is(select,input){height:21px;padding:0;border:0;background:#fff;font-size:13px;font-weight:400;color:var(--grey);cursor:pointer;max-width:150px}
+.fc-wide-toggle{margin-left:auto;height:100%;display:flex;align-items:center;gap:9px;padding:0 16px;background:#fff;border:0;border-left:1px solid #eceded;white-space:nowrap;font-size:13px;font-weight:500}
+.fc-wide-toggle i{width:36px;height:20px;border-radius:20px;background:#dfe1e5;padding:2px}
+.fc-wide-toggle i:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003}
+.fc-wide-toggle[aria-pressed=true] i{background:var(--blue)}
+.fc-wide-toggle[aria-pressed=true] i:before{margin-left:16px}
+
+/* Map */
+.fc-mapframe{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:#c5e6f4}
+.fc-page:not(.fc-overview):not(.fc-wide) .fc-mapframe{border-top-left-radius:12px}
+#fc-map{--u:calc(1px * var(--fc-unit,1));position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #fc-map:active{cursor:grabbing}
-.fc-land path{fill:#f4f3ea;stroke:#9eb5b2;stroke-width:1.3;stroke-linejoin:round;fill-rule:evenodd}
-.fc-geo-label{fill:#7b8d88;font-size:13px;font-weight:600;letter-spacing:1.1px;pointer-events:none}
-.fc-town{fill:#8c9b95;font-size:8.5px;pointer-events:none}
-.fc-route{fill:none;stroke:#45858c;stroke-width:1.1;opacity:.62;pointer-events:none;vector-effect:non-scaling-stroke}
-.fc-mapframe.has-selection .fc-route{opacity:.35;stroke-width:1}
-.fc-hit{fill:none;stroke:transparent;stroke-width:11;cursor:pointer;vector-effect:non-scaling-stroke}
-.fc-hit:hover{stroke:#41898b;opacity:.5}
-.fc-chosen{fill:none;stroke:#174c60;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
-.fc-pin{cursor:pointer;color:#285d66}
-.fc-pin circle{fill:#aebdc1;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
-.fc-pin text{font-size:11px;font-weight:700;fill:#284a53;stroke:#f6f7f0;stroke-width:2.6;paint-order:stroke;pointer-events:none}
-.fc-pin .fc-code{font-size:9px;font-weight:500;fill:#6c7d80}
-.fc-pin.direct circle,.fc-key.direct{fill:#438d91;background:#438d91}
-.fc-pin.indirect circle,.fc-key.indirect{fill:#cfa34f;background:#cfa34f}
-.fc-pin.inactive circle,.fc-key.inactive{fill:#a7b6bb;background:#a7b6bb}
-.fc-pin.origin circle,.fc-key.origin{fill:#174c60;background:#174c60}
-.fc-pin.destination circle,.fc-pin.via circle{fill:#174c60;stroke:#c9e93a;stroke-width:2.2}
-.fc-pin.origin text,.fc-pin.destination text{fill:#163f50;font-weight:800}
-.fc-pin:hover circle,.fc-pin:focus-visible circle{stroke:#16465a;stroke-width:3}
-.fc-region-pin circle{stroke-dasharray:2 2}
-.fc-region-pin text{font-size:10px;font-weight:600}
-.fc-map-tools{position:absolute;top:15px;right:13px;display:grid;gap:4px}
-.fc-map-tools button{height:34px;width:34px;background:#fff;border:1px solid #d2dfe0;border-radius:3px;font-size:20px;color:#365864;line-height:1}
-.fc-map-tools button:hover{background:#ecf5f4}
-.fc-map-legend{position:absolute;left:12px;bottom:18px;display:flex;flex-wrap:wrap;gap:4px 11px;max-width:calc(100% - 24px);background:#fffffff5;border:1px solid #d3dfe1;padding:8px;border-radius:3px;font-size:10px;color:#4f666c}
-.fc-map-legend span{display:flex;align-items:center;gap:5px}
-.fc-key{width:9px;height:9px;border-radius:50%;display:inline-block}
-.fc-map-credit{position:absolute;right:4px;bottom:3px;color:#60757b;background:#fffd;padding:2px 4px;font-size:9px}
-.fc-offmap{position:absolute;top:15px;left:12px;max-width:calc(100% - 70px);background:#fff;border:1px solid #d4e0e1;border-radius:3px;padding:7px 9px;color:#597178;font-size:11px}
-.fc-footnote{flex:none;margin:0;padding:5px 10px;background:#fff;border-top:1px solid #dae2e4;font-size:9px;color:#75868d}
+.fc-water{fill:#c5e6f4}
+.fc-land path{fill:#f6f6f6;stroke:#f6f6f6;stroke-width:1;vector-effect:non-scaling-stroke}
+.fc-border path{fill:none;stroke:#cfd1d4;stroke-width:1;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.fc-geo-label text,.fc-town text{fill:#8d9094;font-size:calc(13px * var(--fc-unit,1));font-weight:500;stroke:#f6f6f6;stroke-width:calc(3px * var(--fc-unit,1));paint-order:stroke;stroke-linejoin:round}
+.fc-geo-label [data-action]{cursor:pointer}
+.fc-geo-label [data-action]:hover{fill:#4b4f57}
+.fc-town text{font-size:calc(10px * var(--fc-unit,1));fill:#a3a6aa;display:none;pointer-events:none}
+.fc-close .fc-town text{display:block}
+.fc-route{fill:none;stroke:#d8798f;stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
+.has-selection .fc-route{opacity:.45}
+.fc-hit{fill:none;stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;cursor:pointer}
+.fc-hit:hover{stroke:#d8798f40}
+.fc-chosen{fill:none;stroke:#1f2f6b;stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.fc-plane{fill:#1f2f6b}
+.fc-pin{cursor:pointer;outline:0}
+.fc-touch{r:calc(13px * var(--fc-unit,1));fill:transparent}
+.fc-dot{r:calc(4px * var(--fc-unit,1));fill:#aeb4ba;stroke:#1c2b4f8c;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.fc-pin.hub .fc-dot{r:calc(7.5px * var(--fc-unit,1));fill:#293793}
+.fc-pin.medium .fc-dot{r:calc(6.8px * var(--fc-unit,1));fill:#4e75f7}
+.fc-pin.small .fc-dot{r:calc(5.8px * var(--fc-unit,1));fill:#efc53b}
+.fc-pin.single .fc-dot{r:calc(4.5px * var(--fc-unit,1));fill:#de5f4c}
+.fc-pin.idle .fc-dot,.fc-pin.inactive .fc-dot{r:calc(3.4px * var(--fc-unit,1));fill:#c3c7cb;stroke:#8f959c80}
+.fc-pin.indirect .fc-dot{fill-opacity:.55}
+.fc-pin:is(.origin,.destination) .fc-dot{r:calc(6.5px * var(--fc-unit,1));fill:#4e75f7;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 1px #1c2b4f)}
+.fc-pin:is(:hover,:focus-visible) .fc-dot{stroke:#1c2b4f;stroke-width:2.2}
+.fc-pin text{font-size:calc(12px * var(--fc-unit,1));font-weight:600;fill:#3c4152;stroke:#fffffff0;stroke-width:calc(3px * var(--fc-unit,1));paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.fc-pin.ext>text{display:none;font-weight:500}
+.fc-close .fc-pin.ext>text,.fc-pin.ext:is(:hover,:focus-visible,.origin,.destination,.via)>text{display:block}
+.fc-pin.idle text{fill:#9a9ea6;font-weight:500}
+.fc-pin:is(.origin,.destination)>text{fill:#fff;stroke:none;font-size:calc(13px * var(--fc-unit,1));font-weight:500}
+.fc-page .fc-pin .fc-cell{pointer-events:auto;font-weight:600}
+.fc-box{fill:#4e75f7}.fc-box-cell{fill:#6e91fa}
+.fc-box-cell:hover{fill:#86a4fb}
+
+.fc-map-tools{position:absolute;top:12px;right:12px;display:grid;gap:8px}
+.fc-map-tools>div,.fc-map-tools>button{background:#fff;border-radius:6px;box-shadow:0 1px 4px #0000001f;overflow:hidden}
+.fc-map-tools button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:#fff;color:#5b5e66;font-size:23px;font-weight:400;line-height:1}
+.fc-map-tools div button+button{border-top:1px solid #ececee}
+.fc-map-tools button:hover{background:#f4f5f7}
+.fc-map-tools svg,.fc-reset-map svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fc-reset-map{position:absolute;top:12px;right:56px;height:36px;display:flex;align-items:center;gap:8px;padding:0 13px;background:var(--red);border:0;border-radius:6px;color:#fff!important;font-size:14px;font-weight:500}
+.fc-reset-map svg{width:13px;height:13px;opacity:.85}
+.fc-reset-map:hover{background:#b42a37}
+.fc-indirect{position:absolute;top:12px;left:12px;height:36px;display:flex;align-items:center;gap:9px;padding:0 13px;background:#fff;border-radius:6px;box-shadow:0 1px 4px #0000001f;font-size:13px;cursor:pointer}
+.fc-indirect input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.fc-map-legend{position:absolute;left:9px;bottom:9px;display:grid;gap:3px;padding:8px 12px 9px 10px;background:#fff;border-radius:5px;box-shadow:0 1px 4px #0000001f;font-size:12.5px}
+.fc-map-legend strong{font-weight:500;padding-right:28px}
+.fc-map-legend button{position:absolute;top:4px;right:5px;width:24px;height:24px;padding:0;border:0;background:none;color:var(--grey);font-size:12px}
+.fc-map-legend span{display:flex;align-items:center;gap:8px}
+.fc-key{width:12px;height:12px;border-radius:50%;border:1px solid #1c2b4f80;background:#293793}
+.fc-key.medium{background:#4e75f7}
+.fc-key.small{width:10px;height:10px;margin:0 1px;background:#efc53b}
+.fc-key.single{width:8px;height:8px;margin:0 2px;background:#de5f4c}
+.fc-map-credit{position:absolute;right:0;bottom:0;padding:1px 6px;background:#ffffffa6;color:#6c7076;font-size:10px;pointer-events:none}
+.fc-offmap{position:absolute;right:8px;bottom:22px;max-width:calc(100% - 16px);padding:6px 10px;background:#fff;border-radius:5px;box-shadow:0 1px 4px #0000001f;font-size:12px;color:#5b5e66}
+
+/* Destination list */
+.fc-side-head{padding:20px 18px 12px;border-bottom:1px solid #eceded}
+.fc-side-head h2{margin:2px 0;font-size:19px;font-weight:600}
+.fc-side-head p{margin:0;color:var(--grey);font-size:13px}
+.fc-status{font-size:12px;color:var(--grey)}
+.fc-textbtn,.fc-link{border:0;background:none;padding:6px 0;color:#3d6be0!important;font-size:13px}
+.fc-dest{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border:0;border-bottom:1px solid #f0f0f1;background:#fff;text-align:left;font-size:14px}
+.fc-dest:hover{background:#f5f8ff}
+.fc-dest b{font-weight:500}
+.fc-dest small{display:block;color:var(--grey);font-size:12px}
+.fc-dest>b,.fc-route-codes b{border:1px solid #d3d5d9;border-radius:5px;padding:1px 6px;font-size:13px;font-weight:600}
+.fc-empty{margin:0;padding:14px 18px;color:var(--grey);font-size:13px}
+
+/* Route */
+.fc-route-head{padding:16px 16px 0 18px}
+.fc-route-status{display:flex;height:32px;margin-bottom:12px;border-radius:5px;overflow:hidden;background:#e9fbf0;color:#1c8747;font-size:13px}
+.fc-route-status.empty{background:#f3f3f4;color:#6c7076}
+.fc-route-status span{flex:1;align-self:center;padding-left:10px}
+.fc-route-status button{width:32px;border:0;background:#ededef;color:#5b5e66;font-size:18px;padding:0}
+.fc-route-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.fc-route-title h2{margin:0;font-size:17px;font-weight:600}
+.fc-route-title h2 span{margin:0 5px}
+.fc-route-title button{width:38px;height:34px;padding:0;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:17px}
+.fc-route-codes{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;padding:13px 14px 12px;border:1px solid var(--line);border-bottom:0;border-radius:11px 11px 0 0;font-size:14px}
+.fc-route-codes strong{font-weight:600}
+.fc-route-codes>span:not(.fc-route-sub){margin:0 5px}
+.fc-route-sub{width:100%;display:flex;align-items:center;gap:6px;color:var(--grey);font-size:13px}
+.fc-route-sub .fc-i{width:13px;height:13px}
+.fc-route-mode .fc-sidebar-scroll{padding:0 16px 20px 18px}
+
+/* Airline calendars */
+.fc-calendar-panel{padding:12px 12px 13px;border:1px solid var(--line);border-bottom:0}
+.fc-airline{width:100%;display:flex;align-items:center;gap:9px;min-height:26px;padding:0;border:0;background:#fff;text-align:left}
+.fc-airline strong{flex:1;min-width:0;font-size:14px;font-weight:500}
+.fc-airline>span:not(.fc-week){display:flex;align-items:center;gap:5px;color:var(--red);font-size:13px;white-space:nowrap}
+.fc-airline>span .fc-i{width:17px}
+.fc-chev{width:9px;height:18px;color:#5b5e66;margin-left:-1px}
+.fc-logo{min-width:30px;height:24px;display:grid;place-items:center;color:color-mix(in srgb,var(--air) 62%,#111a33);font:800 15px/1 Inter,Arial,sans-serif;letter-spacing:-.06em}
+.fc-logo.own{color:#143a4c;font-size:10.5px;line-height:.86}
+.fc-week{display:flex;gap:2px}
+.fc-week i{width:23px;height:23px;display:grid;place-items:center;border:1px solid #ececee;border-radius:4px;color:#c6c8cc;font-style:normal;font-size:11px;text-transform:lowercase}
+.fc-week i.on{border-color:#c9cbd0;color:var(--ink)}
+.fc-note{display:flex;align-items:center;gap:4px;margin-top:5px;color:#74777e;font-size:12px}
+.fc-note .fc-i{width:12px;height:12px;color:#63666d}
+.fc-calendar-nav{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;margin:9px 0 5px;text-align:center}
+.fc-calendar-nav b{font-size:16px;font-weight:700}
+.fc-calendar-nav button{height:30px;padding:0;border:0;background:none;color:#43464f;font-size:27px;line-height:24px;font-weight:300}
+.fc-calendar-nav button:disabled{visibility:hidden}
+.fc-calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.fc-weekday{padding:5px 0 7px;color:#777b83;font-size:13px;text-align:center;text-transform:lowercase}
+.fc-calendar-day{height:38px;padding:0;border:0;border-radius:3px}
+.fc-calendar-day b{font-size:14px;font-weight:700}
+.fc-calendar-day.none{background:repeating-linear-gradient(135deg,#fdfdfd 0 3px,#ededee 3px 4px);color:#c4c6ca}
+.fc-calendar-day.planned{background:#f6efdf;color:#a98332}
+.fc-calendar-day.available{background:#e9fcf0;color:#3fbd69}
+.fc-calendar-day.available:is(:hover,:focus-visible,.active){background:var(--green);color:#fff}
+.fc-calendar-day.none.active{box-shadow:inset 0 0 0 1px #9a9ea6}
+.fc-calendar-day:disabled{opacity:.5}
+.fc-tip{display:none;position:fixed;z-index:1000;pointer-events:none;width:max-content;max-width:min(372px,calc(100vw - 12px));max-height:60vh;overflow:hidden;padding:3px;border-radius:7px;background:#222223;color:#fff;text-align:left;box-shadow:0 2px 8px #0004}
+.fc-tip>span{display:grid;grid-template-columns:106px 58px minmax(0,1fr);align-items:center;gap:7px;padding:6px 10px;background:#353536;border-radius:3px}
+.fc-tip>span+span{margin-top:2px}
+.fc-tip b{font-size:15px;font-weight:500;white-space:nowrap}
+.fc-tip small{color:#b5b5b8;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-hint{display:none;position:fixed;z-index:1000;pointer-events:none;padding:5px 9px;border-radius:5px;background:#2f2f30;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.fc-hint:before{content:"";position:absolute;left:calc(var(--tip,50%) - 6px);bottom:100%;border:6px solid transparent;border-top:0;border-bottom-color:#2f2f30}
+
+/* Booking */
+.fc-book-dock{padding:13px 11px 10px;border:1px solid var(--line);border-radius:0 0 11px 11px;box-shadow:0 2px 4px #00000012}
+.fc-book-options{display:flex;justify-content:space-between;gap:6px;margin-bottom:12px}
+.fc-book-options label{font-size:0;min-width:0}
+.fc-book-options select{field-sizing:content;height:24px;max-width:100%;padding:0;border:0;background:#fff;font-size:13.5px;font-weight:500;cursor:pointer}
+.fc-return{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:var(--grey);font-size:13px}
+.fc-return input{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:13px}
+.fc-price-cta{width:100%;height:46px;border:0;border-radius:4px;background:linear-gradient(#5bdc83,#50bf70);color:#fff!important;font-size:16px;font-weight:700}
+.fc-price-cta small{font-size:13px;font-weight:600;margin-left:3px}
+.fc-price-cta:hover{background:#4dbb6d}
+.fc-price-cta:disabled{background:#e3e4e6;color:#8b8f96!important}
+
+/* Departures of the selected day */
+.fc-timetable-panel{margin-top:24px}
+.fc-section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fc-section-title strong{display:block;font-size:15px;font-weight:600}
+.fc-section-title small,.fc-operator-head small,.fc-schedule-row small,.fc-schedule-detail small,.fc-small{color:var(--grey);font-size:12px}
+.fc-operator-head>div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 5px}
+.fc-operator-head strong{font-size:13px;font-weight:600}
+.fc-schedule-item{border-top:1px solid #eceded}
+.fc-schedule-row{width:100%;display:grid;grid-template-columns:1fr 1fr 14px;align-items:center;padding:8px 6px;border:0;background:#fff;text-align:left}
+.fc-schedule-row.selected{background:#f4f7ff}
+.fc-schedule-row b{display:block;font-size:14px;font-weight:600}
+.fc-schedule-row small{display:block}
+.fc-schedule-meta strong{font-size:12.5px;font-weight:500}
+.fc-schedule-detail{padding:4px 6px 10px;font-size:13px}
+.fc-schedule-detail>div>small{display:block}
+.fc-schedule-detail p{margin:7px 0;padding-left:9px;border-left:2px solid var(--line);color:#5b5e66;font-size:12.5px}
+.fc-all{display:flex;align-items:center;gap:7px;padding:10px 0 0;color:#5b5e66;font-size:12.5px}
+.fc-more{display:grid;justify-items:start;gap:11px;padding:24px 0 8px}
+.fc-more strong{font-size:16px;font-weight:600}
+.fc-more :is(a,button){padding:0 0 0 7px;border:0;background:none;color:#3d6be0;font-size:13.5px;text-align:left;text-decoration:none}
+.fc-more .in{padding-left:28px}
+.fc-more :is(a,button):hover{text-decoration:underline}
+
+@media(max-width:1180px) and (min-width:851px){.fc-brand{width:auto;margin-right:24px}.fc-masthead nav a:not(.fc-back){display:none}.fc-airports label{width:220px}.fc-filters{gap:16px}}
 @media(max-width:850px){
  .page-is-network{overflow:auto}
  .fc-page{height:auto;min-height:100dvh}
- .fc-masthead{height:47px;padding:0 10px;gap:10px}
- .fc-masthead h1{font-size:13px;padding-left:10px}
- .fc-masthead nav{gap:8px}
- .fc-masthead nav a:not(.fc-back){display:none}
- .fc-brand{font-size:20px}
+ .fc-masthead{height:auto;flex-wrap:wrap;padding:9px 10px;row-gap:8px}
+ .fc-brand{width:auto;font-size:21px}
+ .fc-masthead nav a:not(.fc-back),.fc-to-clear,.fc-airports label span,.fc-wide-toggle{display:none}
+ .fc-airports{order:3;width:100%;gap:6px}
+ .fc-airports label{flex:1;width:auto;height:40px;padding:0 8px}
+ .fc-airports select{font-size:14px;height:36px}
  .fc-workspace{display:flex;flex-direction:column}
  .fc-map-column{order:-1}
- .fc-filters{padding:0 4px;min-height:48px}
- .fc-filters label{min-width:95px;padding:4px 9px}
- .fc-mapframe{height:clamp(280px,44vh,470px);flex:none}
- .fc-sidebar{border-right:0;border-top:1px solid #ccd9dc}
- .fc-airports{grid-template-columns:1fr 30px 1fr;grid-template-rows:auto}
- .fc-airports label:first-child{grid-column:1;grid-row:1}
- .fc-airports label:last-child{grid-column:3;grid-row:1}
- .fc-swap{grid-column:2;grid-row:1;margin-top:13px}
- .fc-sidebar-scroll{max-height:650px;flex:none}
- .fc-book-dock{position:sticky;bottom:0}
- .fc-map-tools{top:8px;right:8px}
- .fc-map-tools button{width:31px;height:31px}
- .fc-map-legend{left:6px;bottom:16px;font-size:9px;padding:5px}
- .fc-offmap{top:8px;left:6px;font-size:10px}
+ .fc-filters{height:52px;gap:20px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+ .fc-mapframe{height:clamp(300px,46vh,470px);flex:none;border-radius:0!important}
+ .fc-overview .fc-mapframe,.fc-wide .fc-mapframe{height:calc(100dvh - 152px)}
+ .fc-sidebar-scroll{overflow:visible}
+ .fc-indirect{top:8px;left:8px;height:34px;padding:0 9px;font-size:12px;gap:7px}
+ .fc-reset-map{top:8px;right:8px;height:34px;padding:0 10px;font-size:13px}
+ .fc-map-tools{top:50px;right:8px}
+ .fc-calendar-day{height:42px}
+ .fc-week i{width:25px;height:25px}
 }
-@media(max-height:700px) and (min-width:851px){.fc-airports{padding:8px 12px;gap:5px}.fc-airports select{height:29px}.fc-route-head{padding:7px 12px}.fc-route-title{margin:3px 0}.fc-book-dock{padding:8px 12px}.fc-calendar-day{min-height:26px}}
 
-/* Keep airport symbols and text the same on-screen size at every zoom level. */
-#fc-map{--fc-unit:1}
-.fc-pin circle{r:calc(5px * var(--fc-unit))}
-.fc-pin.origin circle,.fc-pin.destination circle,.fc-pin.via circle{r:calc(7px * var(--fc-unit))}
-.fc-region-pin circle{r:calc(6px * var(--fc-unit))}
-.fc-pin text{font-size:calc(12px * var(--fc-unit));stroke-width:calc(2.4px * var(--fc-unit))}
-.fc-pin .fc-code{font-size:calc(10px * var(--fc-unit))}
-.fc-pin.origin text,.fc-pin.destination text{font-size:calc(13px * var(--fc-unit))}
-.fc-region-pin text{font-size:calc(11px * var(--fc-unit))}
-.fc-geo-label{font-size:calc(13px * var(--fc-unit));letter-spacing:calc(1.1px * var(--fc-unit))}
-.fc-town{font-size:calc(10px * var(--fc-unit))}
-.fc-town circle{r:calc(2px * var(--fc-unit))}
-/* Airline calendars and date previews */
-.fc-page{color:#202535;font-family:"DM Sans",Arial,sans-serif}
-@media(min-width:851px){.fc-workspace{grid-template-columns:clamp(355px,26vw,420px) minmax(0,1fr)}}
-.fc-route-mode .fc-airports{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);grid-template-rows:auto;padding:10px 12px}
-.fc-route-mode .fc-airports label:last-child{grid-area:1/3}
-.fc-route-mode .fc-swap{grid-area:1/2;align-self:end}
-.fc-route-status.found span{background:#e8faf0;color:#168452;padding:6px;border-radius:4px}
-.fc-route-title h2{font-size:19px}
-.fc-route-codes b{border:1px solid #d5d8dc;border-radius:4px;padding:1px 5px;font-size:12px}
-.fc-route-sub{font-size:12px}
-.fc-calendar-panel{margin:0 12px;border:1px solid #ddd;border-top:0;padding:13px 12px}
-.fc-calendar-panel:first-child{margin-top:10px;border-top:1px solid #ddd;border-radius:10px 10px 0 0}
-.fc-airline{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;border:0;background:white;color:#1c2335;padding:0 0 6px;text-align:left}
-.fc-airline strong{font-size:15px;font-weight:500}
-.fc-airline span{font-size:12px;color:#bf3544}
-.fc-airline .fc-week{display:flex;gap:3px;color:#374151}
-.fc-week i{font-style:normal;padding:3px;border:1px solid transparent;color:#aaa}
-.fc-week i.on{border-color:#ccc;border-radius:4px;color:#222}
-.fc-calendar-panel>small{color:#68707a;font-size:12px}
-.fc-calendar-nav b{font-size:17px;font-weight:700}
-.fc-calendar-nav button{background:white;border:0;font-size:23px}
-.fc-calendar-grid{gap:2px}
-.fc-weekday{font-size:12px;padding:7px 0;color:#737b85;text-transform:lowercase}
-.fc-calendar-day{height:clamp(32px,4.8vh,49px);border-radius:4px}
-.fc-calendar-day b{font-size:15px}
-.fc-calendar-day.none{background:repeating-linear-gradient(135deg,#fcfcfc 0 3px,#f1f1f1 3px 4px);color:#afb3bb}
-.fc-calendar-day.available{background:#e6fbef;color:#188751}
-.fc-calendar-day.available:is(:hover,.active,:focus-visible){background:#32c879;border-color:#32c879;color:white}
-.fc-calendar-day.none.active{border-color:#8b96a1}
-.fc-tip{display:none;pointer-events:none;position:fixed;z-index:1000;width:min(315px,95vw);background:#29292bed;color:white;border:3px solid #222;border-radius:6px;text-align:left;font-size:12px;max-height:47vh;overflow:hidden}
-.fc-tip>span{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;padding:7px;border-bottom:1px solid #222}
-.fc-tip small{color:#eee;font-size:11px;overflow-wrap:anywhere}
-.fc-price-cta:not(:disabled){background:#21af65;color:white;font-size:15px;padding:13px}
-.fc-price-cta:not(:disabled):hover{background:#15844c}
-.fc-mapframe{background:#bfe6f5}
-.fc-land path{fill:#f7f7f7;stroke:#c6cfd1}
-.fc-route{stroke:#c56b80;opacity:.72}
-.fc-pin.direct circle,.fc-key.direct{fill:#22418e;background:#22418e}
-.fc-pin.origin circle,.fc-pin.destination circle,.fc-key.origin{fill:#3479ff;background:#3479ff;stroke:white;stroke-width:2}
-.fc-pin.origin text,.fc-pin.destination text{fill:#144ba9}
-.fc-map-legend{border:0;border-radius:7px;box-shadow:0 1px 4px #0001}
-@media(min-width:851px){.fc-map-legend{display:grid;font-size:12px;bottom:32px;padding:11px}}
-@media(max-width:850px){.fc-map-legend strong{display:none}}
-/* Map-first workspace */
-.fc-page .fc-masthead,.fc-page .fc-footnote,.fc-page .fc-airports[hidden]{display:none}
-.fc-page{font-family:Arial,sans-serif;color:#191d2c}
-.fc-page .fc-workspace{gap:0;position:relative}
-.fc-page .fc-map-column{background:white}
-.fc-page .fc-filters{height:60px;border:0;padding:0 12px;gap:12px}
-.fc-page .fc-filters label{border:0;font:600 13px/1.3 Arial,sans-serif;color:#272837;padding:5px 7px;min-width:118px}
-.fc-page .fc-filters label:first-of-type{min-width:148px}
-.fc-page .fc-filters select,.fc-page .fc-filters input{font-size:13px;font-weight:400;color:#646571;height:21px}
-.fc-home,.fc-more a,.fc-more button{color:#3274df;text-decoration:none;white-space:nowrap;font-size:14px}
-.fc-home{font-weight:bold;color:#22273a}
-.fc-wide-toggle{margin-left:auto;background:white;border:0;border-left:1px solid #eee;white-space:nowrap;color:#242638;font-size:13px;padding:8px 0 8px 14px}
-.fc-wide-toggle i{display:inline-block;width:38px;height:22px;border-radius:20px;vertical-align:middle;background:#eee;margin-left:5px;padding:2px}
-.fc-wide-toggle i:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
-.fc-wide-toggle[aria-pressed=true] i{background:#3778ee}
-.fc-wide-toggle[aria-pressed=true] i:before{margin-left:auto}
-.fc-page .fc-mapframe{border-radius:11px;margin:0 7px 7px 0}
-.fc-page .fc-map-tools{top:12px;right:12px;gap:2px}
-.fc-page .fc-map-tools button{border:0;background:#fff;color:#62646a;font-size:21px;box-shadow:0 1px 4px #0002;border-radius:5px;width:36px;height:36px}
-.fc-reset-map{position:absolute;top:12px;right:57px;background:#ca3442;color:#fff;border:0;border-radius:6px;padding:0 14px;height:36px;font-size:14px}
-.fc-map-legend button{color:#23263a;border:0;background:none;font-size:12px;padding:0;text-align:left;font-weight:bold}
-.fc-map-legend.minimal span{display:none}
-.fc-geo-label{fill:#939699;font-weight:400;letter-spacing:.4px}
-.fc-pin.origin rect,.fc-pin.destination rect{fill:#3579f8}
-.fc-page .fc-pin:is(.origin,.destination) :is(text,tspan){fill:white;stroke:none;font-weight:500}
-.fc-page .fc-chosen{stroke:#15335e;stroke-width:3.5}
-.fc-page .fc-route{stroke:#c8718a;stroke-width:1}
-.fc-page .fc-pin.hub circle,.fc-key.hub{fill:#193a92;background:#193a92;r:calc(8px * var(--fc-unit))}
-.fc-page .fc-pin.medium circle,.fc-key.medium{fill:#3979ff;background:#3979ff;r:calc(7px * var(--fc-unit))}
-.fc-page .fc-pin.small circle,.fc-key.small{fill:#f6c52d;background:#f6c52d}
-.fc-page .fc-pin.single circle,.fc-key.single{fill:#e15e43;background:#e15e43}
-.fc-overview .fc-pin:not(.fc-region-pin) circle,.fc-key{stroke:#0005;border:1px solid #0004}
-.fc-page .fc-sidebar{border:0;padding:0 4px}
-.fc-page .fc-route-head{border:0;padding:18px 14px 0}
-.fc-page .fc-route-title{margin:14px 0 9px}
-.fc-route-title button{border:1px solid #ddd;background:white;width:34px;height:33px;border-radius:5px;color:#191d2c}
-.fc-page .fc-route-codes{padding:14px;border:1px solid #ddd;flex-wrap:wrap;border-radius:12px 12px 0 0;color:#181c2c;font-size:15px;box-shadow:0 1px 5px #0001}
-.fc-page .fc-route-sub{width:100%;margin:4px 0 0;text-align:left;color:#6b6d72;font-size:13px}
-.fc-page .fc-calendar-panel{margin:0 14px;border-radius:0;border-top:0;padding:17px 13px}
-.fc-page .fc-book-dock{position:static;margin:0 14px 18px;padding:14px 11px 8px;border:1px solid #ddd;border-top:0;border-radius:0 0 11px 11px;box-shadow:0 3px 6px #0001}
-.fc-book-options label{font-size:0}
-.fc-page .fc-book-options select{border:0;font-size:14px;color:#181c2c;padding:0}
-.fc-page .fc-price-cta:not(:disabled){background:linear-gradient(#42d684,#30bc6e);min-height:46px}
-.fc-more{display:grid;justify-items:start;gap:12px;padding:22px}
-.fc-more strong{font-size:17px}
-.fc-more button{padding:0;background:none;border:0;white-space:normal;text-align:left}
-.fc-page .fc-airports{padding:14px;border-color:#eee}
-.fc-page .fc-airports label{font-size:12px;color:#555}
-.fc-page .fc-airports select{height:40px;border-color:#ddd;font-size:14px}
-.fc-page .fc-dest{padding:13px 15px;font-size:14px;color:#232638}
-.fc-page .fc-dest:hover{background:#eef5ff}
-.fc-page .fc-dest>b{border:1px solid #ddd;border-radius:4px;padding:2px 6px}
-.fc-page.fc-wide .fc-sidebar{display:none}
-.fc-page.fc-wide .fc-workspace{grid-template-columns:1fr}
-.fc-wide .fc-mapframe{margin-left:7px}
-@media(min-width:851px){
-.fc-page.fc-overview .fc-workspace{grid-template-columns:1fr}
-.fc-overview .fc-sidebar{position:absolute;top:73px;left:20px;width:clamp(280px,23vw,355px);max-height:calc(100% - 265px);border-radius:10px;box-shadow:0 2px 10px #0002}
-.fc-overview .fc-mapframe{margin-left:7px}
-.fc-overview .fc-sidebar:not(:focus-within):not(:hover) .fc-sidebar-scroll{display:none}
-.fc-overview .fc-airports{display:block}
-.fc-overview .fc-airports :is(.fc-swap,label:last-child){display:none}
-.fc-overview .fc-airports label{display:block;font-size:0}
-.fc-overview .fc-airports select{border:0;height:26px;font-size:15px;font-weight:600}
-}
-@media(max-width:850px){
-.fc-page .fc-filters{gap:4px;padding:0 8px;height:55px}
-.fc-page .fc-mapframe{margin:0 6px;height:clamp(270px,42vh,455px)}
-.fc-page .fc-map-legend{font-size:10px;bottom:15px;max-width:80%;gap:3px 9px}
-.fc-page .fc-map-legend button{font-size:10px}
-.fc-page .fc-offmap{max-width:42%}
-.fc-page .fc-sidebar-scroll{max-height:none;overflow:visible}
-.fc-page.fc-wide .fc-mapframe{height:calc(100dvh - 65px)}
-.fc-overview .fc-airports{display:block}
-.fc-overview .fc-airports :is(button,label:last-child){display:none}
-}
+.fc-far .fc-geo-label text{font-size:calc(11px * var(--fc-unit,1))}
+.fc-far .fc-geo-label text:not([data-action]),.fc-far .fc-geo-label [data-region=Venezuela],.fc-far .fc-geo-label [data-region=Madagaskar]{display:none}
+.fc-far .fc-pin:not(.origin,.destination) .fc-dot{stroke-width:1}
+@media(max-width:1180px){.fc-wide-toggle{display:none}}

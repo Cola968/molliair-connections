@@ -30,7 +30,7 @@ function expandFlights(routes,data){const out=[];
    const isExtra=n>=r.days.length&&r.extraDays?.includes(day);
    const dep=rotation?.depart||(isExtra?r.extraDepart:r.depart),ret=rotation?.returnDepart||(isExtra?r.extraReturnDepart:r.returnDepart);
    const offset=rotation?.returnDayOffset??r.returnDayOffset??0,returnDay=days[(days.indexOf(day)+offset)%7];
-   const base={routeId:r.id,carrier:r.carrier,aircraft:rotation?.aircraft||r.aircraft,seats:rotation?.seats||r.seats,seasonal:!!r.seasonal,business:!!r.business,day,duration:r.duration,serviceOffset:0,partner:r.partner||null};
+   const base={routeId:r.id,carrier:r.carrier,aircraft:rotation?.aircraft||r.aircraft,seats:rotation?.seats||r.seats,seasonal:!!r.seasonal,business:!!r.business,day,duration:r.duration,serviceOffset:0,outDepart:dep,partner:r.partner||null};
    const idx=data.routes.findIndex(x=>x.id===r.id),no=r.seasonPlan?100+idx*100+n:n<10?101+idx*20+n*2:1001+idx*100+n*2;
    out.push({...base,id:r.id+'-o-'+n,from:r.from,to:r.to,depart:dep,departMinute:asMin(dep),arrive:fmtTime(asMin(dep)+r.duration),arriveMinute:asMin(dep)+r.duration,flightNo:r.carrier+no});
    out.push({...base,serviceOffset:offset,day:returnDay,id:r.id+'-i-'+n,from:r.to,to:r.from,depart:ret,departMinute:asMin(ret),arrive:fmtTime(asMin(ret)+r.duration),arriveMinute:asMin(ret)+r.duration,flightNo:r.carrier+(no+1)});

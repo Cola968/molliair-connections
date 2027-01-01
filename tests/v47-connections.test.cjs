@@ -2,11 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),D=require('
 const asOf='2026-11-23';
 test('paper map has exactly the traced countries and marked places; unknown positions are not invented',()=>{
  assert.deepEqual(G.geography.map(g=>g.name).sort(),['Brasilien','Madagaskar','Mialand','Molliland','Stachelland','USA','Venezuela']);
- assert.deepEqual(Object.keys(M.MODEL).sort(),['MBG','MHH','MOL','MST','STC']);
+ assert.deepEqual(Object.keys(M.MODEL).sort(),['MBG','MHF','MHH','MOL','MST','STC']);
  assert.deepEqual(M.pos('MOL'),G.transform(888,316));
- assert.deepEqual(M.pos('MIA'),M.pos('JFK'));
- assert.deepEqual(M.pos('MIA'),G.regions.USA);
- assert.equal(M.pos('MHF'),null);assert.equal(M.pos('YYZ'),null);assert.equal(M.path('YYZ','MOL'),'');
+ // Real airports have their own schematic position.
+ for(const c of ['MIA','JFK','BOS','IAD','ATL','CCS','BEL','FOR','REC','GRU','TNR','YYZ','PTY','BGI','POS','KIN','GEO'])assert.ok(M.REAL[c]&&!M.MODEL[c],c);
+ assert.equal(new Set(Object.values(M.REAL).map(String)).size,17);
+ for(const a of D.airports)assert.ok(M.pos(a.code),a.code);
+ assert.ok(['MOL','MBG','MHH'].every(c=>M.pos('MHF')[1]<M.pos(c)[1]));const at=Object.fromEntries(D.airports.map(a=>[a.code,a]));assert.ok(['MOL','MBG','MHH'].every(c=>at.MHF.y<at[c].y));
  assert.ok(M.pos('MBG')[0]<M.pos('MOL')[0]);assert.ok(M.pos('STC')[0]>M.pos('MOL')[0]);assert.ok(M.pos('MST')[1]>M.pos('STC')[1]);
  const s=M.makeState(),snap=M.snapshot(D,C,F,s,asOf),html=M.map(D,s,snap);
  assert.match(html,/Originalkarte vom 23.11.2026/);assert.doesNotMatch(html,/Natural Earth|EUROPA|ATLANTIK|MODELLREGION/);assert.match(html,/data-region="USA"/);
@@ -128,7 +130,7 @@ test('zoom changes label size without altering geographic anchors, and selected 
 });
 test('dated supplements have paired returns and match the booking calendar',()=>{
  for(const [date,to,no] of [['2027-04-18','ATL','ML9800'],['2027-07-06','MST','ML9400'],['2027-07-16','MST','ML9402'],['2027-08-12','MST','ML9404'],['2027-08-28','MST','ML9406']]){
-  const pair=C.dateFlights(D,date).filter(l=>l.serviceType);
+  const pair=C.dateFlights(D,date).filter(l=>l.serviceType&&[l.from,l.to].includes(to));
   assert.equal(pair.length,2);
   assert.equal(pair[1].from,to);assert.equal(pair[1].to,'MOL');
   assert.ok(pair[1].departMinute>=pair[0].arriveMinute+45);
@@ -139,4 +141,16 @@ test('dated supplements have paired returns and match the booking calendar',()=>
   if(to==='ATL')assert.equal(days.filter(d=>d.count).length,1);
   if(no==='ML9402')assert.equal(days[15].count,2);
  }
+});
+test('all charter and extra flights fit the existing fleet, turn times and paper map',()=>{
+ const O=require('../ops-core'),a=O.events(D,C,'2026-11-23',489);
+ for(let d='2026-11-23';d<'2028-03-20';d=C.dateShift(d,7)){const t=O.fleet(O.events(D,C,d,7,1));assert.ok(t.filter(x=>x.type==='E190-E2').length<=3&&t.filter(x=>x.type==='E195-E2').length<=5,d);assert.ok(t.every(x=>x.legs.every((f,i)=>!i||(f.ground>=O.turn(x.type)&&x.legs[i-1].to===f.from))),d);}
+ const extra=a.filter(f=>f.serviceType);assert.ok(extra.length>=60);assert.equal(new Set(extra.map(f=>f.date+f.flightNo)).size,extra.length);
+ for(const f of extra)assert.ok(M.pos(f.from)&&M.pos(f.to),f.flightNo);
+ assert.equal(O.spacingConflicts(a).filter(x=>x.b.date<='2028-03-25').length,0);
+});
+test('seasonal pauses withdraw whole rotations only inside their window',()=>{
+ const count=(date,from,to)=>C.dateFlights(D,date).filter(f=>f.from===from&&f.to===to&&!f.serviceType).length;
+ assert.equal(count('2027-09-14','MOL','MIA'),count('2027-09-07','MOL','MIA')-1);
+ assert.equal(count('2027-09-15','MIA','MOL'),count('2027-09-08','MIA','MOL')-1);
 });
