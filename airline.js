@@ -310,9 +310,9 @@ function actionClick(e){const btn=e.target.closest('[data-action]');if(!btn)retu
   if(act==='fc-month')m.chooseMonth(D,C,F,s,STATE.asOf,bookings(),btn.dataset.month);
   if(act==='fc-timetable')s.timetable=s.timetable===false;
   if(act==='fc-flight'){const cur=m.snapshot(D,C,F,s,STATE.asOf,bookings()).selected;const same=cur?.id===btn.dataset.id;const opened=s.expanded===btn.dataset.id||(s.expanded===''&&same&&cur.stops>0);s.selected=btn.dataset.id;s.expanded=opened?null:btn.dataset.id;}
-  if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
-  if(act==='fc-local'){s.view=[445,25,755,503.333333];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
-  if(act==='fc-reset'){s.view=m.makeState().view;$('fc-map')?.setAttribute('viewBox',s.view.join(' '));return;}
+  if(act==='fc-zoom'){m.zoom(s,Number(btn.dataset.scale));$('fc-map')?.setAttribute('viewBox',s.view.join(' '));m.mapScale(s,$('fc-map'));return;}
+  if(act==='fc-local'){s.view=[445,25,755,503.333333];$('fc-map')?.setAttribute('viewBox',s.view.join(' '));m.mapScale(s,$('fc-map'));return;}
+  if(act==='fc-reset'){s.view=m.makeState().view;$('fc-map')?.setAttribute('viewBox',s.view.join(' '));m.mapScale(s,$('fc-map'));return;}
   if(act==='fc-book'&&s.to){Object.assign(STATE.form,{from:s.from,to:s.to,dateOut:s.date,dateIn:s.trip==='round'?s.returnDate:[C.dateShift(s.date,7),m.MAX].sort()[0],trip:s.trip||'one',adults:s.party||1,children:0,infants:0});resetBooking();STATE.resultCabin=s.cabin||'economy';STATE.booking.fare=STATE.resultCabin==='business'?'BUSINESS':'CLASSIC';STATE.airlineScope=s.scope;STATE.connectionFilter=s.stops===0?'direct':s.stops===1?'one':'all';STATE.showLongStops=s.all;STATE.showSold=s.all;STATE.resultWindow=s.window||'all';go('results');return;}
   render();return;
  }
