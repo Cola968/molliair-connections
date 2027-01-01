@@ -117,3 +117,12 @@ test('departure window applies equally to map, calendar, timetable and booking s
  assert.deepEqual(snap.view.list,expected.list);assert.ok(snap.view.list.length>0);assert.ok(snap.view.list.every(i=>i.legs[0].departMinute>=720&&i.legs[0].departMinute<1080));
  assert.equal(M.monthData(D,C,F,s,asOf).days.find(d=>d.date===s.date).count,expected.list.length);
 });
+
+test('zoom changes label size without altering geographic anchors, and selected path has a directional midpoint',()=>{
+ const s={...M.makeState(),to:'MST',focusPending:true};const snap=M.snapshot(D,C,F,s,asOf);M.focusRoute(s,snap);
+ const attrs=new Map([['x','114'],['y','217']]),cattrs=new Map([['cx','100'],['cy','200']]);
+ const label={getAttribute:k=>attrs.get(k),setAttribute:(k,v)=>attrs.set(k,v),hasAttribute:k=>attrs.has(k)},circle={getAttribute:k=>cattrs.get(k)};
+ const props=new Map(),svg={getBoundingClientRect:()=>({width:1200,height:800}),style:{setProperty:(k,v)=>props.set(k,v)},querySelectorAll:()=>[{querySelector:k=>k==='circle'?circle:label}]};
+ M.mapScale(s,svg);const k=Number(props.get('--fc-unit'));assert.ok(k<1);assert.equal(Number(attrs.get('x')),100+14*k);assert.equal(cattrs.get('cx'),'100');
+ const html=M.map(D,s,snap);assert.match(html,/marker-mid="url\(#fc-arrow\)"/);assert.match(M.path('MOL','MST',true),/Q.*Q/);
+});
