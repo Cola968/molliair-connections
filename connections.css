@@ -169,3 +169,16 @@
  .fc-offmap{top:8px;left:6px;font-size:10px}
 }
 @media(max-height:700px) and (min-width:851px){.fc-airports{padding:8px 12px;gap:5px}.fc-airports select{height:29px}.fc-route-head{padding:7px 12px}.fc-route-title{margin:3px 0}.fc-book-dock{padding:8px 12px}.fc-calendar-day{min-height:26px}}
+
+/* Keep airport symbols and text the same on-screen size at every zoom level. */
+#fc-map{--fc-unit:1}
+.fc-pin circle{r:calc(5px * var(--fc-unit))}
+.fc-pin.origin circle,.fc-pin.destination circle,.fc-pin.via circle{r:calc(7px * var(--fc-unit))}
+.fc-region-pin circle{r:calc(6px * var(--fc-unit))}
+.fc-pin text{font-size:calc(12px * var(--fc-unit));stroke-width:calc(2.4px * var(--fc-unit))}
+.fc-pin .fc-code{font-size:calc(10px * var(--fc-unit))}
+.fc-pin.origin text,.fc-pin.destination text{font-size:calc(13px * var(--fc-unit))}
+.fc-region-pin text{font-size:calc(11px * var(--fc-unit))}
+.fc-geo-label{font-size:calc(13px * var(--fc-unit));letter-spacing:calc(1.1px * var(--fc-unit))}
+.fc-town{font-size:calc(10px * var(--fc-unit))}
+.fc-town circle{r:calc(2px * var(--fc-unit))}
